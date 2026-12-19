@@ -36,6 +36,7 @@
     @keyframes emojiFall{to{transform:translate3d(var(--drift),110vh,0) rotate(var(--spin));opacity:.15}}
     @media(prefers-reduced-motion:reduce){body.theme-rainbow{animation:none}.falling-emoji{display:none}}
 
+    .points-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.points-table div{padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff09}.points-table span{display:block;color:var(--muted);font-size:11px}.points-table strong{display:block;margin-top:6px;font-size:21px;color:var(--cyan)}.perk-shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.perk-card{padding:13px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff09}.perk-card b{display:block;margin-bottom:5px}.perk-card p{min-height:34px;margin:0 0 10px;color:var(--muted);font-size:12px}.perk-card button{width:100%;padding:9px;border:0;border-radius:9px;background:linear-gradient(110deg,var(--cyan),#a7c4ff);color:#071016;font-weight:800;cursor:pointer}.perk-card button:disabled{opacity:.5;cursor:default}.perk-owned{color:#58e0a1;font-size:12px;font-weight:800}.engine-visual.neon{box-shadow:0 0 28px #56e0d188,inset 0 0 25px #56e0d122}#target.big-target{width:76px;height:76px}@media(max-width:480px){.points-table{grid-template-columns:1fr}.perk-shop{grid-template-columns:1fr}}
     .settings-heading { display:flex;align-items:center;justify-content:space-between; }
     .settings-heading h2 { margin:0;font-size:17px; }
     .close-settings { border:0;background:transparent;color:#dce5ff;font-size:26px;cursor:pointer; }
@@ -155,6 +156,20 @@
     <section class="settings-panel" id="settingsPanel" aria-label="Настройки сайта">
       <div class="settings-heading"><h2>Настройки сайта</h2><button class="close-settings" id="closeSettings" aria-label="Закрыть настройки">×</button></div>
       <div class="settings-group"><h3>🎮 Игровой прогресс</h3><p class="hint">Сбросить очки и рекорды. Монеты и покупки останутся.</p><button class="settings-action danger" id="resetScores">Обнулить все очки</button></div>
+      <div class="settings-group points-panel">
+        <h3>🏆 Общие баллы</h3>
+        <div class="points-table">
+          <div><span>Всего заработано</span><strong id="pointsEarned">0</strong></div>
+          <div><span>Доступно сейчас</span><strong id="pointsBalance">0</strong></div>
+          <div><span>Потрачено в магазине</span><strong id="pointsSpent">0</strong></div>
+        </div>
+        <p class="hint">Баллы начисляются во всех трёх играх и сохраняются на этом устройстве.</p>
+      </div>
+      <div class="settings-group">
+        <h3>🛒 Магазин улучшений</h3>
+        <p class="hint">Пять бонусов за игровые баллы — никаких реальных платежей.</p>
+        <div class="perk-shop" id="perkShop"></div>
+      </div>
       <div class="settings-group"><h3>🎨 Оформление</h3>
         <div class="setting-control"><label for="themeSelect">Тема сайта</label><select id="themeSelect"><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="blue">Синяя</option><option value="green">Зелёная</option><option value="rainbow">Радужная</option></select></div>
         <div class="setting-control"><label for="fontSelect">Шрифт</label><select id="fontSelect"><option value="system">Системный</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Моноширинный</option></select></div>
@@ -260,12 +275,60 @@
         closeMenu();
       });
     });
+    let sharedPoints=Number(localStorage.getItem('gaming-shared-points')||0);
+    let pointsEarned=Number(localStorage.getItem('gaming-points-earned')||0);
+    let pointsSpent=Number(localStorage.getItem('gaming-points-spent')||0);
+    let purchasedPerks=JSON.parse(localStorage.getItem('gaming-purchased-perks')||'[]');
+    const perkItems=[
+      {id:'turbo',name:'🚀 Турбо-клик',desc:'+1 дополнительный балл за каждый клик в кликере.',price:50},
+      {id:'bigTarget',name:'🎯 Большая сфера',desc:'Мишень в игре «Поймай сферу» станет крупнее.',price:80},
+      {id:'extraTime',name:'⏱️ Дополнительное время',desc:'+15 секунд в каждом раунде «Поймай сферу».',price:100},
+      {id:'engineBonus',name:'⚙️ Мастер двигателя',desc:'За верный этап сборки двигателя начисляется вдвое больше.',price:120},
+      {id:'neon',name:'💎 Неоновая мастерская',desc:'Добавляет яркое неоновое свечение в мастерской.',price:150}
+    ];
+    function updatePointsTable(){
+      document.getElementById('pointsEarned').textContent=pointsEarned.toLocaleString('ru-RU');
+      document.getElementById('pointsBalance').textContent=sharedPoints.toLocaleString('ru-RU');
+      document.getElementById('pointsSpent').textContent=pointsSpent.toLocaleString('ru-RU');
+    }
+    function awardPoints(amount){
+      sharedPoints+=amount;pointsEarned+=amount;
+      localStorage.setItem('gaming-shared-points',String(sharedPoints));
+      localStorage.setItem('gaming-points-earned',String(pointsEarned));
+      updatePointsTable();renderPerkShop();
+    }
+    function renderPerkShop(){
+      const shop=document.getElementById('perkShop');if(!shop)return;shop.innerHTML='';
+      perkItems.forEach(perk=>{
+        const card=document.createElement('div');card.className='perk-card';
+        const title=document.createElement('b');title.textContent=perk.name;
+        const desc=document.createElement('p');desc.textContent=perk.desc;
+        const button=document.createElement('button');
+        const owned=purchasedPerks.includes(perk.id);
+        button.textContent=owned?'Куплено ✓':('Купить · '+perk.price+' баллов');
+        button.disabled=owned||sharedPoints<perk.price;
+        button.addEventListener('click',()=>{
+          if(owned||sharedPoints<perk.price)return;
+          sharedPoints-=perk.price;pointsSpent+=perk.price;purchasedPerks.push(perk.id);
+          localStorage.setItem('gaming-shared-points',String(sharedPoints));
+          localStorage.setItem('gaming-points-spent',String(pointsSpent));
+          localStorage.setItem('gaming-purchased-perks',JSON.stringify(purchasedPerks));
+          applyPerks();updatePointsTable();renderPerkShop();
+        });
+        card.append(title,desc,button);shop.appendChild(card);
+      });
+    }
+    function applyPerks(){
+      document.getElementById('target')?.classList.toggle('big-target',purchasedPerks.includes('bigTarget'));
+      document.getElementById('engineVisual')?.classList.toggle('neon',purchasedPerks.includes('neon'));
+    }
+    updatePointsTable();renderPerkShop();applyPerks();
     const themeSelect=document.getElementById('themeSelect'),fontSelect=document.getElementById('fontSelect');
     function applyTheme(theme){document.body.classList.remove('theme-dark','theme-light','theme-blue','theme-green','theme-rainbow');document.body.classList.add('theme-'+theme);themeSelect.value=theme;localStorage.setItem('gaming-theme',theme)}
     function applyFont(font){document.body.classList.remove('font-arial','font-georgia','font-mono');if(font!=='system')document.body.classList.add('font-'+font);fontSelect.value=font;localStorage.setItem('gaming-font',font)}
     applyTheme(localStorage.getItem('gaming-theme')||'dark');applyFont(localStorage.getItem('gaming-font')||'system');
     themeSelect.addEventListener('change',()=>applyTheme(themeSelect.value));fontSelect.addEventListener('change',()=>applyFont(fontSelect.value));
-    document.getElementById('resetScores').addEventListener('click',()=>{if(!confirm('Обнулить очки и рекорды во всех играх? Это нельзя отменить.'))return;localStorage.setItem('gaming-best','0');localStorage.setItem('gaming-clicker-score','0');best=0;clickerScore=0;score=0;scoreEl.textContent='0';bestEl.textContent='0';clickerScoreEl.textContent='0';clickerBigCount.textContent='0';renderClicker();alert('Очки и рекорды обнулены!')});
+    document.getElementById('resetScores').addEventListener('click',()=>{if(!confirm('Обнулить очки и рекорды во всех играх? Это нельзя отменить.'))return;localStorage.setItem('gaming-best','0');localStorage.setItem('gaming-clicker-score','0');localStorage.setItem('gaming-shared-points','0');localStorage.setItem('gaming-points-earned','0');localStorage.setItem('gaming-points-spent','0');sharedPoints=0;pointsEarned=0;pointsSpent=0;updatePointsTable();renderPerkShop();best=0;clickerScore=0;score=0;scoreEl.textContent='0';bestEl.textContent='0';clickerScoreEl.textContent='0';clickerBigCount.textContent='0';renderClicker();alert('Очки и рекорды обнулены!')});
 
     const backgroundEffectSelect=document.getElementById('backgroundEffectSelect');
     let emojiTimer=null;
@@ -318,6 +381,7 @@
     }
     clickerTap.addEventListener('click', () => {
       clickerScore += clickPower;
+      awardPoints(clickPower + (purchasedPerks.includes('turbo') ? 1 : 0));
       localStorage.setItem('gaming-clicker-score', String(clickerScore));
       renderClicker();
     });
@@ -382,6 +446,7 @@
           if(engineLocked)return;
           if(option[2]===stage.correct){
             engineLocked=true;engineScore+=10;engineStage++;
+            awardPoints(purchasedPerks.includes('engineBonus')?20:10);
             button.classList.add('correct');
             engineFeedback.textContent=stage.ok+' +10 очков';
             engineHint.textContent='Этап пройден!';
@@ -499,7 +564,7 @@
     }
     function start() {
       clearInterval(timer);
-      score = 0; time = 30; playing = true;
+      score = 0; time = purchasedPerks.includes('extraTime') ? 45 : 30; playing = true;
       scoreEl.textContent = score;
       timeEl.textContent = time;
       overlay.style.display = 'none';
@@ -515,6 +580,7 @@
     target.addEventListener('click', () => {
       if (!playing) return;
       score++;
+      awardPoints(1);
       coins++;
       scoreEl.textContent = score;
       coinsEl.textContent = coins;
