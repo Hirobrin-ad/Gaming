@@ -20,6 +20,12 @@
     .menu-button span { display:block;width:18px;height:2px;border-radius:2px;background:#eaf0ff; }
     .settings-panel { display:none;margin:0 0 16px;padding:18px;border:1px solid #ffffff18;border-radius:18px;background:#101727eF; }
     .settings-panel.open { display:block; }
+    .settings-group{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff18}.settings-group h3{margin:0 0 12px;font-size:14px}.setting-control{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}.setting-control label{color:var(--muted);font-size:13px}.setting-control select{min-width:150px;padding:10px 12px;border:1px solid #ffffff25;border-radius:10px;background:#18243a;color:#f4f7ff}.settings-action{padding:11px 14px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff10;color:#f4f7ff;font-weight:750;cursor:pointer}.settings-action.danger{border-color:#ff6b6b66;background:#ff55551a;color:#ffaaaa}
+    body.theme-light{color:#172033;background:radial-gradient(ellipse at 18% 12%,#dce8ff 0,transparent 36%),radial-gradient(ellipse at 85% 85%,#f1e8ff 0,transparent 34%),#f4f7fc}body.theme-light .panel,body.theme-light .settings-panel{color:#172033;background:#ffffffeb;border-color:#263b5a22;box-shadow:0 20px 60px #24334b22}body.theme-light .intro,body.theme-light .hint,body.theme-light .setting-control label,body.theme-light .custom-row label{color:#59677e}body.theme-light .stat,body.theme-light .customize,body.theme-light .clicker-box{background:#e9eef8;border-color:#263b5a22}body.theme-light .stat small,body.theme-light footer{color:#68758a}body.theme-light .stat strong,body.theme-light .logo{color:#172033}body.theme-light .side-menu{background:#f7f9ff;border-color:#cbd5e1}body.theme-light .side-menu button,body.theme-light .close-settings{color:#172033;background:#e8eef8}body.theme-light .setting-control select,body.theme-light .custom-row select{color:#172033;background:#fff;border-color:#cbd5e1}body.theme-light .shop-item,body.theme-light .upgrade-button{color:#172033;background:#fff;border-color:#cbd5e1}
+    body.theme-blue{--bg:#061a35;--panel:#0b2850;--muted:#a9c5e8;--cyan:#62b7ff;--blue:#438bff}body.theme-blue .panel,body.theme-blue .settings-panel{background:#0b2850ed;border-color:#438bff55}body.theme-blue .side-menu{background:#071d3b}
+    body.theme-green{--bg:#071f18;--panel:#103629;--muted:#a6cbbb;--cyan:#58e0a1;--blue:#45b987}body.theme-green .panel,body.theme-green .settings-panel{background:#103629ed;border-color:#58e0a155}body.theme-green .side-menu{background:#08291e}
+    body.font-arial{font-family:Arial,Helvetica,sans-serif}body.font-georgia{font-family:Georgia,"Times New Roman",serif}body.font-mono{font-family:"SFMono-Regular",Consolas,monospace}
+
     .settings-heading { display:flex;align-items:center;justify-content:space-between; }
     .settings-heading h2 { margin:0;font-size:17px; }
     .close-settings { border:0;background:transparent;color:#dce5ff;font-size:26px;cursor:pointer; }
@@ -136,7 +142,11 @@
     </nav>
     <section class="settings-panel" id="settingsPanel" aria-label="Настройки сайта">
       <div class="settings-heading"><h2>Настройки сайта</h2><button class="close-settings" id="closeSettings" aria-label="Закрыть настройки">×</button></div>
-      <p class="hint">Общие настройки сайта появятся здесь.</p>
+      <div class="settings-group"><h3>🎮 Игровой прогресс</h3><p class="hint">Сбросить очки и рекорды. Монеты и покупки останутся.</p><button class="settings-action danger" id="resetScores">Обнулить все очки</button></div>
+      <div class="settings-group"><h3>🎨 Оформление</h3>
+        <div class="setting-control"><label for="themeSelect">Тема сайта</label><select id="themeSelect"><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="blue">Синяя</option><option value="green">Зелёная</option></select></div>
+        <div class="setting-control"><label for="fontSelect">Шрифт</label><select id="fontSelect"><option value="system">Системный</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Моноширинный</option></select></div>
+      </div>
     </section>
     <section class="panel game-screen active" id="game-sphere">
       <h1>GAMING <span>ONLINE.</span></h1>
@@ -228,6 +238,12 @@
         closeMenu();
       });
     });
+    const themeSelect=document.getElementById('themeSelect'),fontSelect=document.getElementById('fontSelect');
+    function applyTheme(theme){document.body.classList.remove('theme-dark','theme-light','theme-blue','theme-green');document.body.classList.add('theme-'+theme);themeSelect.value=theme;localStorage.setItem('gaming-theme',theme)}
+    function applyFont(font){document.body.classList.remove('font-arial','font-georgia','font-mono');if(font!=='system')document.body.classList.add('font-'+font);fontSelect.value=font;localStorage.setItem('gaming-font',font)}
+    applyTheme(localStorage.getItem('gaming-theme')||'dark');applyFont(localStorage.getItem('gaming-font')||'system');
+    themeSelect.addEventListener('change',()=>applyTheme(themeSelect.value));fontSelect.addEventListener('change',()=>applyFont(fontSelect.value));
+    document.getElementById('resetScores').addEventListener('click',()=>{if(!confirm('Обнулить очки и рекорды во всех играх? Это нельзя отменить.'))return;localStorage.setItem('gaming-best','0');localStorage.setItem('gaming-clicker-score','0');best=0;clickerScore=0;score=0;scoreEl.textContent='0';bestEl.textContent='0';clickerScoreEl.textContent='0';clickerBigCount.textContent='0';renderClicker();alert('Очки и рекорды обнулены!')});
     closeSettings.addEventListener('click', () => {
       settingsPanel.classList.remove('open');
       document.querySelectorAll('.side-menu button').forEach(button => button.classList.toggle('active', button.dataset.screen === 'sphere'));
