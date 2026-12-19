@@ -126,6 +126,16 @@
     .developer-link { display:block; width:max-content; margin:14px auto 0; padding:10px 18px; border:1px solid #56e0d155; border-radius:12px; color:#a7fff2; background:#56e0d10d; text-decoration:none; font-size:13px; font-weight:700; transition:background .2s,border-color .2s; }
     .developer-link:hover { background:#56e0d122; border-color:#56e0d1; }
 
+
+    .calculator{max-width:390px;margin:22px auto 0;padding:16px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#172744,#0d1424);box-shadow:0 18px 55px #0005}
+    .calculator-display{min-height:92px;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;padding:14px 10px;color:var(--cyan);font-size:clamp(34px,9vw,54px);font-weight:850;font-variant-numeric:tabular-nums;word-break:break-all}
+    .calculator-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+    .calc-key{min-height:64px;border:1px solid #ffffff1c;border-radius:15px;background:#ffffff0d;color:#f4f7ff;font-size:23px;font-weight:800;cursor:pointer;transition:filter .15s,transform .15s}
+    .calc-key:active{transform:scale(.96);filter:brightness(1.3)}
+    .calc-function{background:#ffffff20;color:#b9c9e8}.calc-operator{background:#56e0d122;color:var(--cyan);border-color:#56e0d155}.calc-equals{background:linear-gradient(110deg,var(--cyan),#a7c4ff);color:#071016;border:0}.calc-zero{grid-column:span 2}
+    body.theme-light .calculator{background:#e9eef8;border-color:#263b5a22}body.theme-light .calc-key{color:#172033;background:#fff;border-color:#cbd5e1}body.theme-light .calc-operator{color:#087d79;background:#d9f7f1}body.theme-light .calc-equals{color:#071016;background:linear-gradient(110deg,#56cfc1,#a7c4ff)}
+    @media(max-width:420px){.calc-key{min-height:58px}}
+
     .game-nav { display:flex; gap:9px; flex-wrap:wrap; margin:0 0 16px; }
     .game-tab { flex:1; min-width:110px; padding:12px 14px; border:1px solid #ffffff20; border-radius:12px; color:#c8d3ec; background:#101727bb; cursor:pointer; font-weight:750; }
     .game-tab.active { color:#071016; border-color:transparent; background:linear-gradient(110deg,var(--cyan),#a7c4ff); }
@@ -156,6 +166,7 @@
       <button class="active" data-screen="sphere">🎯 <span>Поймай сферу</span></button>
       <button data-screen="clicker">🖱️ <span>Кликер</span></button>
       <button data-screen="engine">⚙️ <span>Собери двигатель</span></button>
+      <button data-screen="calculator">🧮 <span>Калькулятор</span></button>
       <button data-screen="settings">⚙️ <span>Настройки</span></button>
     </nav>
     <section class="settings-panel" id="settingsPanel" aria-label="Настройки сайта">
@@ -264,6 +275,21 @@
         <button class="primary" id="engineNext" hidden>Следующий этап</button>
       </div>
       <div class="engine-bottom"><span class="hint">За правильный выбор — +10 очков.</span><button class="settings-action" id="engineRestart">Начать заново</button></div>
+    </section>
+
+    <section class="panel game-screen" id="game-calculator">
+      <h1>КАЛЬКУЛЯТОР <span>ONLINE.</span></h1>
+      <p class="intro">Обычный калькулятор для быстрых вычислений.</p>
+      <div class="calculator">
+        <div class="calculator-display" id="calculatorDisplay" aria-live="polite">0</div>
+        <div class="calculator-grid">
+          <button class="calc-key calc-function" data-calc="clear">AC</button><button class="calc-key calc-function" data-calc="sign">+/−</button><button class="calc-key calc-function" data-calc="percent">%</button><button class="calc-key calc-operator" data-calc="/">÷</button>
+          <button class="calc-key" data-calc="7">7</button><button class="calc-key" data-calc="8">8</button><button class="calc-key" data-calc="9">9</button><button class="calc-key calc-operator" data-calc="*">×</button>
+          <button class="calc-key" data-calc="4">4</button><button class="calc-key" data-calc="5">5</button><button class="calc-key" data-calc="6">6</button><button class="calc-key calc-operator" data-calc="-">−</button>
+          <button class="calc-key" data-calc="1">1</button><button class="calc-key" data-calc="2">2</button><button class="calc-key" data-calc="3">3</button><button class="calc-key calc-operator" data-calc="+">+</button>
+          <button class="calc-key calc-zero" data-calc="0">0</button><button class="calc-key" data-calc=".">,</button><button class="calc-key calc-equals" data-calc="=">=</button>
+        </div>
+      </div>
     </section>
     <footer>GAMING — маленький уголок для больших рекордов</footer>
     <a class="developer-link" href="https://t.me/ArtemLilpip" target="_blank" rel="noopener noreferrer">Разработчик</a>
@@ -402,7 +428,7 @@
 
     const languageSelect=document.getElementById('languageSelect');
     const translations={
-      "Поймай сферу":["Catch the Sphere","Спіймай сферу"],"Собери двигатель":["Build an Engine","Збери двигун"],"Настройки":["Settings","Налаштування"],
+      "Поймай сферу":["Catch the Sphere","Спіймай сферу"],"Собери двигатель":["Build an Engine","Збери двигун"],"Калькулятор":["Calculator","Калькулятор"],"Обычный калькулятор для быстрых вычислений.":["A simple calculator for quick calculations.","Звичайний калькулятор для швидких обчислень."],"Настройки":["Settings","Налаштування"],
       "Настройки сайта":["Site settings","Налаштування сайту"],"Язык":["Language","Мова"],"Язык сайта":["Site language","Мова сайту"],
       "Русский":["Russian","Російська"],"Тёмная":["Dark","Темна"],"Светлая":["Light","Світла"],"Синяя":["Blue","Синя"],"Зелёная":["Green","Зелена"],"Радужная":["Rainbow","Веселкова"],
       "Шрифт":["Font","Шрифт"],"Системный":["System","Системний"],"Моноширинный":["Monospace","Моноширинний"],"Фоновый эффект":["Background effect","Фоновий ефект"],"Без эффекта":["None","Без ефекту"],"Падающие смайлики":["Falling emojis","Падаючі смайлики"],
@@ -610,6 +636,33 @@
     });
     document.getElementById('engineRestart').addEventListener('click',()=>{engineStage=0;engineScore=0;renderEngine();});
     renderEngine();
+
+
+    const calculatorDisplay=document.getElementById('calculatorDisplay');
+    let calcCurrent='0',calcStored=null,calcOperator=null,calcReset=false;
+    function renderCalculator(){calculatorDisplay.textContent=calcCurrent.replace('.',',');}
+    function calculate(a,b,op){if(op==='+')return a+b;if(op==='-')return a-b;if(op==='*')return a*b;if(op==='/')return b===0?NaN:a/b;return b;}
+    document.querySelectorAll('[data-calc]').forEach(key=>key.addEventListener('click',()=>{
+      const action=key.dataset.calc;
+      if(action==='clear'){calcCurrent='0';calcStored=null;calcOperator=null;calcReset=false;}
+      else if(action==='sign'){if(Number(calcCurrent)!==0)calcCurrent=String(-Number(calcCurrent));}
+      else if(action==='percent'){calcCurrent=String(Number(calcCurrent)/100);}
+      else if(['+','-','*','/'].includes(action)){
+        const value=Number(calcCurrent);
+        if(calcOperator&&calcStored!==null&&!calcReset){const result=calculate(calcStored,value,calcOperator);calcCurrent=Number.isFinite(result)?String(Number(result.toPrecision(12))):'Ошибка';}
+        calcStored=Number(calcCurrent);calcOperator=action;calcReset=true;
+      }else if(action==='='){
+        if(calcOperator&&calcStored!==null){const result=calculate(calcStored,Number(calcCurrent),calcOperator);calcCurrent=Number.isFinite(result)?String(Number(result.toPrecision(12))):'Ошибка';calcStored=null;calcOperator=null;calcReset=true;}
+      }else if(action==='.'){
+        if(calcReset){calcCurrent='0';calcReset=false;}
+        if(!calcCurrent.includes('.'))calcCurrent+='.';
+      }else if(/^\d$/.test(action)){
+        if(calcCurrent==='Ошибка'||calcReset){calcCurrent=action;calcReset=false;}
+        else calcCurrent=calcCurrent==='0'?action:calcCurrent+action;
+        if(calcCurrent.length>14)calcCurrent=calcCurrent.slice(0,14);
+      }
+      renderCalculator();
+    }));
 
     const arena = document.getElementById('arena');
     const target = document.getElementById('target');
