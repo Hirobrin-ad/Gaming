@@ -135,6 +135,7 @@
     .soon { min-height:260px; display:grid; place-items:center; text-align:center; }
     .soon-icon { font-size:58px; filter:drop-shadow(0 0 22px #56e0d188); }
 
+    .engine-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.engine-workbench{padding:20px;border:1px solid #ffffff20;border-radius:20px;background:linear-gradient(145deg,#172744,#0d1424)}.engine-visual{min-height:145px;display:grid;place-items:center;align-content:center;gap:8px;border:1px dashed #7d9bc955;border-radius:16px;background:radial-gradient(circle,#253b60,#101a2d 70%);margin-bottom:18px}.engine-core{font-size:56px;filter:drop-shadow(0 0 16px #56e0d1aa);transition:transform .25s}.engine-visual.built .engine-core{transform:rotate(45deg) scale(1.12)}.engine-caption{font-size:10px;letter-spacing:.22em;color:var(--muted);font-weight:800}.engine-progress{height:8px;border-radius:20px;background:#ffffff18;overflow:hidden;margin:12px 0 20px}.engine-progress span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--cyan),#a7c4ff);transition:width .25s}.engine-workbench h2{font-size:20px;margin:0 0 7px}.engine-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}.engine-option{min-height:66px;padding:12px;border:1px solid #ffffff25;border-radius:13px;background:#ffffff0b;color:#f4f7ff;text-align:left;font-weight:750;cursor:pointer}.engine-option span{display:block;font-size:23px;margin-bottom:4px}.engine-option:disabled{opacity:.55;cursor:default}.engine-option.correct{border-color:#58e0a1;background:#58e0a122}.engine-option.wrong{border-color:#ff7777;background:#ff55551a}.engine-feedback{min-height:24px;color:var(--cyan);font-size:13px;font-weight:700}.engine-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}.engine-workbench .primary{margin-top:8px}@media(max-width:480px){.engine-options{grid-template-columns:1fr}.engine-workbench{padding:14px}}
     @media(max-width:480px) { .arena{height:270px}.stat{padding:11px}.stat strong{font-size:21px}.actions{align-items:flex-start;flex-direction:column} }
     @media(prefers-reduced-motion:reduce) { *,*:before,*:after{animation:none!important;transition:none!important} }
   </style>
@@ -210,14 +211,23 @@
       </div>
     </section>
     <section class="panel game-screen" id="game-engine">
-      <div class="soon">
-        <div>
-          <div class="soon-icon">⚙️</div>
-          <h1>СОБЕРИ <span>ДВИГАТЕЛЬ</span></h1>
-          <p class="intro">Третья игра уже запланирована. Здесь появится мастерская, где нужно будет собирать двигатель по деталям.</p>
-          <div class="tag">В разработке · игра №3</div>
-        </div>
+      <h1>СОБЕРИ <span>ДВИГАТЕЛЬ</span></h1>
+      <p class="intro">Мастерская открыта. Выбирай нужную деталь и собери двигатель по этапам.</p>
+      <div class="engine-stats">
+        <div class="stat"><small>Этап</small><strong id="engineStage">1/6</strong></div>
+        <div class="stat"><small>Детали</small><strong id="engineParts">0/6</strong></div>
+        <div class="stat"><small>Рекорд</small><strong id="engineBest">0</strong></div>
       </div>
+      <div class="engine-workbench">
+        <div class="engine-visual" id="engineVisual"><div class="engine-core">⚙️</div><div class="engine-caption">ТВОЙ ДВИГАТЕЛЬ</div></div>
+        <div class="engine-progress"><span id="engineProgress"></span></div>
+        <h2 id="engineQuestion">С чего начнём сборку?</h2>
+        <p class="hint" id="engineHint">Выбери первую деталь.</p>
+        <div class="engine-options" id="engineOptions"></div>
+        <p class="engine-feedback" id="engineFeedback" aria-live="polite"></p>
+        <button class="primary" id="engineNext" hidden>Следующий этап</button>
+      </div>
+      <div class="engine-bottom"><span class="hint">За правильный выбор — +10 очков.</span><button class="settings-action" id="engineRestart">Начать заново</button></div>
     </section>
     <footer>GAMING — маленький уголок для больших рекордов</footer>
     <a class="developer-link" href="https://t.me/ArtemLilpip" target="_blank" rel="noopener noreferrer">Разработчик</a>
@@ -324,6 +334,76 @@
       renderClicker();
     });
     renderClicker();
+
+    const engineStages = [
+      {q:'Что станет основой двигателя?',hint:'Начинаем с главной детали, в которой размещаются остальные элементы.',correct:'block',options:[['🧱','Блок цилиндров','block'],['🔋','Аккумулятор','battery'],['🛞','Колесо','wheel'],['💡','Фара','lamp']],ok:'Отлично! Основа готова.'},
+      {q:'Что движется внутри цилиндров?',hint:'Эти детали ходят вверх и вниз.',correct:'piston',options:[['🔩','Поршни','piston'],['🪛','Болты','bolts'],['⚙️','Шестерни','gear'],['🧲','Магнит','magnet']],ok:'Верно! Поршни на месте.'},
+      {q:'Что связывает движение поршней?',hint:'Эта деталь превращает движение вверх-вниз во вращение.',correct:'crank',options:[['🔧','Коленвал','crank'],['⛓️','Цепь','chain'],['🛞','Диск колеса','disc'],['🧰','Домкрат','jack']],ok:'Есть! Коленвал установлен.'},
+      {q:'Чем закрывают верхнюю часть блока?',hint:'Эта массивная деталь находится над цилиндрами.',correct:'head',options:[['🧩','Головка блока','head'],['🪟','Стекло','glass'],['🛡️','Защита бампера','guard'],['🪫','Батарея','battery2']],ok:'Хорошо! Головка блока установлена.'},
+      {q:'Что поджигает топливно-воздушную смесь в бензиновом двигателе?',hint:'Небольшая деталь создаёт электрическую искру.',correct:'spark',options:[['✨','Свеча зажигания','spark'],['🌡️','Термометр','thermo'],['🔌','Розетка','socket'],['🔦','Фонарь','torch']],ok:'Искра есть! Свечи установлены.'},
+      {q:'Финальный штрих — что передаёт вращение вспомогательным механизмам?',hint:'Эта гибкая деталь охватывает несколько шкивов.',correct:'belt',options:[['〰️','Ремень','belt'],['🪢','Верёвка','rope'],['🧵','Нить','thread'],['📎','Скрепка','clip']],ok:'Готово! Двигатель собран.'}
+    ];
+    let engineStage=0, engineScore=0, engineLocked=false;
+    let engineBest=Number(localStorage.getItem('gaming-engine-best')||0);
+    const engineOptions=document.getElementById('engineOptions');
+    const engineQuestion=document.getElementById('engineQuestion');
+    const engineHint=document.getElementById('engineHint');
+    const engineFeedback=document.getElementById('engineFeedback');
+    const engineNext=document.getElementById('engineNext');
+    const engineProgress=document.getElementById('engineProgress');
+    const engineVisual=document.getElementById('engineVisual');
+    function renderEngine(){
+      document.getElementById('engineStage').textContent=Math.min(engineStage+1,6)+'/6';
+      document.getElementById('engineParts').textContent=engineStage+'/6';
+      document.getElementById('engineBest').textContent=engineBest;
+      engineProgress.style.width=(engineStage/6*100)+'%';
+      engineOptions.innerHTML='';
+      engineNext.hidden=true;
+      engineLocked=false;
+      engineVisual.classList.toggle('built',engineStage>0);
+      if(engineStage>=6){
+        engineQuestion.textContent='Двигатель собран! 🏁';
+        engineHint.textContent='Ты прошёл все этапы мастерской.';
+        engineFeedback.textContent='Итог: '+engineScore+' очков. Отличная работа!';
+        engineOptions.innerHTML='<div class="engine-option correct"><span>🏆</span>Сборка завершена</div>';
+        engineProgress.style.width='100%';
+        document.getElementById('engineStage').textContent='6/6';
+        document.getElementById('engineParts').textContent='6/6';
+        if(engineScore>engineBest){engineBest=engineScore;localStorage.setItem('gaming-engine-best',String(engineBest));document.getElementById('engineBest').textContent=engineBest;}
+        engineNext.hidden=false;engineNext.textContent='Собрать ещё раз';return;
+      }
+      const stage=engineStages[engineStage];
+      engineQuestion.textContent=stage.q;engineHint.textContent=stage.hint;engineFeedback.textContent='';
+      stage.options.forEach(option=>{
+        const button=document.createElement('button');button.className='engine-option';
+        const icon=document.createElement('span');icon.textContent=option[0];
+        button.append(icon,document.createTextNode(option[1]));
+        button.addEventListener('click',()=>{
+          if(engineLocked)return;
+          if(option[2]===stage.correct){
+            engineLocked=true;engineScore+=10;engineStage++;
+            button.classList.add('correct');
+            engineFeedback.textContent=stage.ok+' +10 очков';
+            engineHint.textContent='Этап пройден!';
+            engineNext.hidden=false;engineNext.textContent=engineStage===6?'Завершить сборку':'Следующий этап';
+            engineOptions.querySelectorAll('button').forEach(b=>b.disabled=true);
+            document.getElementById('engineParts').textContent=engineStage+'/6';
+            engineProgress.style.width=(engineStage/6*100)+'%';
+            engineVisual.classList.add('built');
+          }else{
+            button.classList.add('wrong');button.disabled=true;
+            engineFeedback.textContent='Не подходит. Попробуй другую деталь!';
+          }
+        });
+        engineOptions.appendChild(button);
+      });
+    }
+    engineNext.addEventListener('click',()=>{
+      if(engineStage>=6){engineStage=0;engineScore=0;}
+      renderEngine();
+    });
+    document.getElementById('engineRestart').addEventListener('click',()=>{engineStage=0;engineScore=0;renderEngine();});
+    renderEngine();
 
     const arena = document.getElementById('arena');
     const target = document.getElementById('target');
