@@ -37,7 +37,12 @@
     @media(prefers-reduced-motion:reduce){body.theme-rainbow{animation:none}.falling-emoji{display:none}}
 
     .points-table{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.points-table div{padding:12px;border:1px solid #ffffff20;border-radius:12px;background:#ffffff09}.points-table span{display:block;color:var(--muted);font-size:11px}.points-table strong{display:block;margin-top:6px;font-size:21px;color:var(--cyan)}.perk-shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.perk-card{padding:13px;border:1px solid #ffffff20;border-radius:13px;background:#ffffff09}.perk-card b{display:block;margin-bottom:5px}.perk-card p{min-height:34px;margin:0 0 10px;color:var(--muted);font-size:12px}.perk-card button{width:100%;padding:9px;border:0;border-radius:9px;background:linear-gradient(110deg,var(--cyan),#a7c4ff);color:#071016;font-weight:800;cursor:pointer}.perk-card button:disabled{opacity:.5;cursor:default}.perk-owned{color:#58e0a1;font-size:12px;font-weight:800}.engine-visual.neon{box-shadow:0 0 28px #56e0d188,inset 0 0 25px #56e0d122}#target.big-target{width:76px;height:76px}@media(max-width:480px){.points-table{grid-template-columns:1fr}.perk-shop{grid-template-columns:1fr}}
-    .settings-heading { display:flex;align-items:center;justify-content:space-between; }
+
+    .admin-panel{display:none;margin:0 0 16px;padding:18px;border:1px solid #ffcc6680;border-radius:18px;background:#171727f2;box-shadow:0 15px 45px #0008}
+    .admin-panel.open{display:block}.admin-panel h2{margin:0 0 8px;color:#ffd27a;font-size:18px}
+    .admin-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.admin-actions button{padding:10px 13px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff12;color:#fff;font-weight:750;cursor:pointer}
+    .admin-note{color:#c3c8d6;font-size:12px;line-height:1.5}
+\n    .settings-heading { display:flex;align-items:center;justify-content:space-between; }
     .settings-heading h2 { margin:0;font-size:17px; }
     .close-settings { border:0;background:transparent;color:#dce5ff;font-size:26px;cursor:pointer; }
     .side-menu { position:fixed;z-index:20;inset:0 auto 0 0;width:min(280px,82vw);padding:24px 18px;background:#0d1424;border-right:1px solid #ffffff20;box-shadow:20px 0 60px #0009;transform:translateX(-105%);transition:transform .25s ease; }
@@ -176,6 +181,20 @@
         <div class="setting-control"><label for="backgroundEffectSelect">Фоновый эффект</label><select id="backgroundEffectSelect"><option value="none">Без эффекта</option><option value="emojis">Падающие смайлики</option></select></div>
       </div>
     </section>
+    <section class="admin-panel" id="adminPanel" aria-label="Админ-панель">
+      <div class="settings-heading"><h2>🔐 Админ-панель</h2><button class="close-settings" id="closeAdmin" aria-label="Закрыть админ-панель">×</button></div>
+      <p class="admin-note">Управление игровыми баллами на этом устройстве.</p>
+      <div class="points-table">
+        <div><span>Баланс</span><strong id="adminBalance">0</strong></div>
+        <div><span>Всего заработано</span><strong id="adminEarned">0</strong></div>
+        <div><span>Потрачено</span><strong id="adminSpent">0</strong></div>
+      </div>
+      <div class="admin-actions">
+        <button id="adminAdd">➕ Начислить баллы</button>
+        <button id="adminSubtract">➖ Снять баллы</button>
+        <button id="adminCloseButton">Закрыть панель</button>
+      </div>
+    </section>
     <section class="panel game-screen active" id="game-sphere">
       <h1>GAMING <span>ONLINE.</span></h1>
       <div class="stats">
@@ -248,6 +267,50 @@
     <a class="developer-link" href="https://t.me/ArtemLilpip" target="_blank" rel="noopener noreferrer">Разработчик</a>
   </main>
   <script>
+    // Скрытый вход: пять нажатий по логотипу GAMING.
+    const ADMIN_PASSWORD = 'GHTfc3medLvFTY';
+    const adminPanel = document.getElementById('adminPanel');
+    let logoTapCount = 0, logoTapTimer = null;
+    document.querySelector('.logo').addEventListener('click', () => {
+      logoTapCount++;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1800);
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        const entered = prompt('Введите пароль администратора:');
+        if (entered === ADMIN_PASSWORD) {
+          adminPanel.classList.add('open');
+          refreshAdminPanel();
+        } else if (entered !== null) {
+          alert('Неверный пароль.');
+        }
+      }
+    });
+    function refreshAdminPanel() {
+      document.getElementById('adminBalance').textContent = Number(localStorage.getItem('gaming-shared-points') || 0).toLocaleString('ru-RU');
+      document.getElementById('adminEarned').textContent = Number(localStorage.getItem('gaming-points-earned') || 0).toLocaleString('ru-RU');
+      document.getElementById('adminSpent').textContent = Number(localStorage.getItem('gaming-points-spent') || 0).toLocaleString('ru-RU');
+    }
+    function changeAdminPoints(direction) {
+      const amount = Number(prompt(direction > 0 ? 'Сколько баллов начислить?' : 'Сколько баллов снять?'));
+      if (!Number.isSafeInteger(amount) || amount <= 0) return;
+      let balance = Number(localStorage.getItem('gaming-shared-points') || 0);
+      let earned = Number(localStorage.getItem('gaming-points-earned') || 0);
+      let spent = Number(localStorage.getItem('gaming-points-spent') || 0);
+      if (direction < 0 && amount > balance) { alert('Нельзя снять больше доступного баланса.'); return; }
+      balance += direction * amount;
+      if (direction > 0) earned += amount; else spent += amount;
+      localStorage.setItem('gaming-shared-points', String(balance));
+      localStorage.setItem('gaming-points-earned', String(earned));
+      localStorage.setItem('gaming-points-spent', String(spent));
+      if (typeof updatePointsTable === 'function') { updatePointsTable(); renderPerkShop(); }
+      refreshAdminPanel();
+    }
+    document.getElementById('adminAdd').addEventListener('click', () => changeAdminPoints(1));
+    document.getElementById('adminSubtract').addEventListener('click', () => changeAdminPoints(-1));
+    document.getElementById('closeAdmin').addEventListener('click', () => adminPanel.classList.remove('open'));
+    document.getElementById('adminCloseButton').addEventListener('click', () => adminPanel.classList.remove('open'));
+
     const sideMenu = document.getElementById('sideMenu');
     const menuBackdrop = document.getElementById('menuBackdrop');
     const menuButton = document.getElementById('menuButton');
