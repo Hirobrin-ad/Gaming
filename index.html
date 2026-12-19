@@ -24,17 +24,17 @@
     body.theme-light{color:#172033;background:radial-gradient(ellipse at 18% 12%,#dce8ff 0,transparent 36%),radial-gradient(ellipse at 85% 85%,#f1e8ff 0,transparent 34%),#f4f7fc}body.theme-light .panel,body.theme-light .settings-panel{color:#172033;background:#ffffffeb;border-color:#263b5a22;box-shadow:0 20px 60px #24334b22}body.theme-light .intro,body.theme-light .hint,body.theme-light .setting-control label,body.theme-light .custom-row label{color:#59677e}body.theme-light .stat,body.theme-light .customize,body.theme-light .clicker-box{background:#e9eef8;border-color:#263b5a22}body.theme-light .stat small,body.theme-light footer{color:#68758a}body.theme-light .stat strong,body.theme-light .logo{color:#172033}body.theme-light .side-menu{background:#f7f9ff;border-color:#cbd5e1}body.theme-light .side-menu button,body.theme-light .close-settings{color:#172033;background:#e8eef8}body.theme-light .setting-control select,body.theme-light .custom-row select{color:#172033;background:#fff;border-color:#cbd5e1}body.theme-light .shop-item,body.theme-light .upgrade-button{color:#172033;background:#fff;border-color:#cbd5e1}
     body.theme-blue{--bg:#061a35;--panel:#0b2850;--muted:#a9c5e8;--cyan:#62b7ff;--blue:#438bff}body.theme-blue .panel,body.theme-blue .settings-panel{background:#0b2850ed;border-color:#438bff55}body.theme-blue .side-menu{background:#071d3b}
     body.theme-green{--bg:#071f18;--panel:#103629;--muted:#a6cbbb;--cyan:#58e0a1;--blue:#45b987}body.theme-green .panel,body.theme-green .settings-panel{background:#103629ed;border-color:#58e0a155}body.theme-green .side-menu{background:#08291e}
+    body.theme-rainbow{--bg:#171126;--panel:#211936;--muted:#e4d7f4;--cyan:#ff9bd5;--blue:#a8c7ff;background:linear-gradient(125deg,#ff4b6e,#ffb347,#f9f871,#55df9a,#50b7ff,#a66bff,#ff65c5);background-size:400% 400%;animation:rainbowFlow 18s ease infinite}
+    body.theme-rainbow .panel,body.theme-rainbow .settings-panel{background:#171126df;border-color:#ffffff55}body.theme-rainbow .side-menu{background:#211936}body.theme-rainbow .stat,body.theme-rainbow .customize,body.theme-rainbow .clicker-box{background:#ffffff18;border-color:#ffffff35}
     body.font-arial{font-family:Arial,Helvetica,sans-serif}body.font-georgia{font-family:Georgia,"Times New Roman",serif}body.font-mono{font-family:"SFMono-Regular",Consolas,monospace}
 
 
     body{position:relative;isolation:isolate}
     #ambientEffects{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-    body.effect-rainbow #ambientEffects{background:linear-gradient(125deg,#ff4b6e,#ffb347,#f9f871,#55df9a,#50b7ff,#a66bff,#ff65c5);background-size:400% 400%;animation:rainbowFlow 14s ease infinite;opacity:.34}
     @keyframes rainbowFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
     .falling-emoji{position:absolute;top:-50px;animation:emojiFall linear forwards;user-select:none;filter:drop-shadow(0 2px 5px #0005)}
     @keyframes emojiFall{to{transform:translate3d(var(--drift),110vh,0) rotate(var(--spin));opacity:.15}}
-    body.theme-light.effect-rainbow #ambientEffects{opacity:.23}
-    @media(prefers-reduced-motion:reduce){body.effect-rainbow #ambientEffects{animation:none}.falling-emoji{display:none}}
+    @media(prefers-reduced-motion:reduce){body.theme-rainbow{animation:none}.falling-emoji{display:none}}
 
     .settings-heading { display:flex;align-items:center;justify-content:space-between; }
     .settings-heading h2 { margin:0;font-size:17px; }
@@ -155,9 +155,9 @@
       <div class="settings-heading"><h2>Настройки сайта</h2><button class="close-settings" id="closeSettings" aria-label="Закрыть настройки">×</button></div>
       <div class="settings-group"><h3>🎮 Игровой прогресс</h3><p class="hint">Сбросить очки и рекорды. Монеты и покупки останутся.</p><button class="settings-action danger" id="resetScores">Обнулить все очки</button></div>
       <div class="settings-group"><h3>🎨 Оформление</h3>
-        <div class="setting-control"><label for="themeSelect">Тема сайта</label><select id="themeSelect"><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="blue">Синяя</option><option value="green">Зелёная</option></select></div>
+        <div class="setting-control"><label for="themeSelect">Тема сайта</label><select id="themeSelect"><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="blue">Синяя</option><option value="green">Зелёная</option><option value="rainbow">Радужная</option></select></div>
         <div class="setting-control"><label for="fontSelect">Шрифт</label><select id="fontSelect"><option value="system">Системный</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Моноширинный</option></select></div>
-        <div class="setting-control"><label for="backgroundEffectSelect">Фоновый эффект</label><select id="backgroundEffectSelect"><option value="none">Без эффекта</option><option value="rainbow">Радуга</option><option value="emojis">Падающие смайлики</option></select></div>
+        <div class="setting-control"><label for="backgroundEffectSelect">Фоновый эффект</label><select id="backgroundEffectSelect"><option value="none">Без эффекта</option><option value="emojis">Падающие смайлики</option></select></div>
       </div>
     </section>
     <section class="panel game-screen active" id="game-sphere">
@@ -251,7 +251,7 @@
       });
     });
     const themeSelect=document.getElementById('themeSelect'),fontSelect=document.getElementById('fontSelect');
-    function applyTheme(theme){document.body.classList.remove('theme-dark','theme-light','theme-blue','theme-green');document.body.classList.add('theme-'+theme);themeSelect.value=theme;localStorage.setItem('gaming-theme',theme)}
+    function applyTheme(theme){document.body.classList.remove('theme-dark','theme-light','theme-blue','theme-green','theme-rainbow');document.body.classList.add('theme-'+theme);themeSelect.value=theme;localStorage.setItem('gaming-theme',theme)}
     function applyFont(font){document.body.classList.remove('font-arial','font-georgia','font-mono');if(font!=='system')document.body.classList.add('font-'+font);fontSelect.value=font;localStorage.setItem('gaming-font',font)}
     applyTheme(localStorage.getItem('gaming-theme')||'dark');applyFont(localStorage.getItem('gaming-font')||'system');
     themeSelect.addEventListener('change',()=>applyTheme(themeSelect.value));fontSelect.addEventListener('change',()=>applyFont(fontSelect.value));
@@ -272,14 +272,15 @@
       }
     }
     function applyBackgroundEffect(effect){
-      document.body.classList.remove('effect-rainbow','effect-emojis');
+      document.body.classList.remove('effect-emojis');
       if(effect!=='none')document.body.classList.add('effect-'+effect);
       backgroundEffectSelect.value=effect;
       localStorage.setItem('gaming-background-effect',effect);
       if(emojiTimer){clearInterval(emojiTimer);emojiTimer=null}
       if(effect==='emojis')emojiTimer=setInterval(spawnFallingEmoji,650);
     }
-    applyBackgroundEffect(localStorage.getItem('gaming-background-effect')||'none');
+    const savedEffect=localStorage.getItem('gaming-background-effect')||'none';
+    applyBackgroundEffect(savedEffect==='rainbow'?'none':savedEffect);
     backgroundEffectSelect.addEventListener('change',()=>applyBackgroundEffect(backgroundEffectSelect.value));
 
     closeSettings.addEventListener('click', () => {
