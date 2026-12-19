@@ -35,7 +35,8 @@
     @keyframes emojiFall{to{transform:translate3d(var(--drift),110vh,0) rotate(var(--spin));opacity:.15}}
     body.theme-light.effect-rainbow #ambientEffects{opacity:.23}
     @media(prefers-reduced-motion:reduce){body.effect-rainbow #ambientEffects{animation:none}.falling-emoji{display:none}}
-\n    .settings-heading { display:flex;align-items:center;justify-content:space-between; }
+
+    .settings-heading { display:flex;align-items:center;justify-content:space-between; }
     .settings-heading h2 { margin:0;font-size:17px; }
     .close-settings { border:0;background:transparent;color:#dce5ff;font-size:26px;cursor:pointer; }
     .side-menu { position:fixed;z-index:20;inset:0 auto 0 0;width:min(280px,82vw);padding:24px 18px;background:#0d1424;border-right:1px solid #ffffff20;box-shadow:20px 0 60px #0009;transform:translateX(-105%);transition:transform .25s ease; }
@@ -139,7 +140,8 @@
   </style>
 </head>
 <body>
-  <div id="ambientEffects" aria-hidden="true"></div>\n  <main class="wrap">
+  <div id="ambientEffects" aria-hidden="true"></div>
+  <main class="wrap">
     <header><div class="logo">GAMING</div><button class="menu-button" id="menuButton" aria-label="Открыть меню игр" aria-expanded="false"><span></span><span></span><span></span></button></header>
     <div class="menu-backdrop" id="menuBackdrop"></div>
     <nav class="side-menu" id="sideMenu" aria-label="Навигация">
@@ -279,7 +281,8 @@
     }
     applyBackgroundEffect(localStorage.getItem('gaming-background-effect')||'none');
     backgroundEffectSelect.addEventListener('change',()=>applyBackgroundEffect(backgroundEffectSelect.value));
-\n    closeSettings.addEventListener('click', () => {
+
+    closeSettings.addEventListener('click', () => {
       settingsPanel.classList.remove('open');
       document.querySelectorAll('.side-menu button').forEach(button => button.classList.toggle('active', button.dataset.screen === 'sphere'));
     });
