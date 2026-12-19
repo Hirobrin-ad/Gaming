@@ -16,6 +16,25 @@
     }
     .wrap { width:min(760px,100%); }
     header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:16px; }
+    .menu-button { width:42px;height:42px;display:grid;place-content:center;gap:5px;border:1px solid #ffffff24;border-radius:12px;background:#ffffff0b;cursor:pointer; }
+    .menu-button span { display:block;width:18px;height:2px;border-radius:2px;background:#eaf0ff; }
+    .settings-panel { display:none;margin:0 0 16px;padding:18px;border:1px solid #ffffff18;border-radius:18px;background:#101727eF; }
+    .settings-panel.open { display:block; }
+    .settings-heading { display:flex;align-items:center;justify-content:space-between; }
+    .settings-heading h2 { margin:0;font-size:17px; }
+    .close-settings { border:0;background:transparent;color:#dce5ff;font-size:26px;cursor:pointer; }
+    .side-menu { position:fixed;z-index:20;inset:0 auto 0 0;width:min(280px,82vw);padding:24px 18px;background:#0d1424;border-right:1px solid #ffffff20;box-shadow:20px 0 60px #0009;transform:translateX(-105%);transition:transform .25s ease; }
+    .side-menu.open { transform:translateX(0); }
+    .side-menu h2 { margin:8px 0 22px;font-size:16px;letter-spacing:.18em; }
+    .side-menu button { display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:14px;border:1px solid #ffffff18;border-radius:12px;background:#ffffff08;color:#eaf0ff;text-align:left;font-weight:750;cursor:pointer; }
+    .side-menu button.active { color:#071016;background:linear-gradient(110deg,var(--cyan),#a7c4ff); }
+    .menu-backdrop { display:none;position:fixed;z-index:19;inset:0;background:#0009; }
+    .menu-backdrop.open { display:block; }
+    .game-screen { display:none; }
+    .game-screen.active { display:block; }
+    .soon { min-height:260px;display:grid;place-items:center;text-align:center; }
+    .soon-icon { font-size:58px;filter:drop-shadow(0 0 22px #56e0d188); }
+    @media(prefers-reduced-motion:reduce) { .side-menu { transition:none; } }
     .logo { font-size:14px; letter-spacing:.28em; font-weight:900; color:#dce5ff; }
     .live { color:#8ee9dc; font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
     .live:before { content:""; display:inline-block; width:7px; height:7px; margin:0 9px 1px 0; border-radius:50%; background:#56e0d1; box-shadow:0 0 12px #56e0d1; }
@@ -106,7 +125,15 @@
 </head>
 <body>
   <main class="wrap">
-    <header><div class="logo">GAMING</div><button class="menu-button" id="menuButton" aria-label="Открыть настройки" aria-expanded="false"><span></span><span></span><span></span></button></header>
+    <header><div class="logo">GAMING</div><button class="menu-button" id="menuButton" aria-label="Открыть меню игр" aria-expanded="false"><span></span><span></span><span></span></button></header>
+    <div class="menu-backdrop" id="menuBackdrop"></div>
+    <nav class="side-menu" id="sideMenu" aria-label="Навигация">
+      <h2>GAMING MENU</h2>
+      <button class="active" data-screen="sphere">🎯 <span>Поймай сферу</span></button>
+      <button data-screen="clicker">🖱️ <span>Кликер</span></button>
+      <button data-screen="engine">⚙️ <span>Собери двигатель</span></button>
+      <button data-screen="settings">⚙️ <span>Настройки</span></button>
+    </nav>
     <section class="settings-panel" id="settingsPanel" aria-label="Настройки игры">
       <div class="settings-heading"><h2>Настройки</h2><button class="close-settings" id="closeSettings" aria-label="Закрыть настройки">×</button></div>
       <section class="customize">
@@ -126,7 +153,7 @@
         <p class="shop-note">Лови сферы — получай монеты. Купленные цвета сохраняются на устройстве.</p>
       </section>
     </section>
-    <section class="panel">
+    <section class="panel game-screen active" id="game-sphere">
       <h1>GAMING <span>ONLINE.</span></h1>
       <div class="stats">
         <div class="stat"><small>Очки</small><strong id="score">0</strong></div>
@@ -173,11 +200,34 @@
     <a class="developer-link" href="https://t.me/ArtemLilpip" target="_blank" rel="noopener noreferrer">Разработчик</a>
   </main>
   <script>
-    document.querySelectorAll('.game-tab').forEach(tab => {
-      tab.addEventListener('click', () => {
-        document.querySelectorAll('.game-tab').forEach(item => item.classList.toggle('active', item === tab));
-        document.querySelectorAll('.game-screen').forEach(screen => screen.classList.toggle('active', screen.id === tab.dataset.game));
+    const sideMenu = document.getElementById('sideMenu');
+    const menuBackdrop = document.getElementById('menuBackdrop');
+    const menuButton = document.getElementById('menuButton');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const closeSettings = document.getElementById('closeSettings');
+    function closeMenu() {
+      sideMenu.classList.remove('open');
+      menuBackdrop.classList.remove('open');
+      menuButton.setAttribute('aria-expanded', 'false');
+    }
+    menuButton.addEventListener('click', () => {
+      sideMenu.classList.add('open');
+      menuBackdrop.classList.add('open');
+      menuButton.setAttribute('aria-expanded', 'true');
+    });
+    menuBackdrop.addEventListener('click', closeMenu);
+    document.querySelectorAll('.side-menu button').forEach(item => {
+      item.addEventListener('click', () => {
+        const destination = item.dataset.screen;
+        document.querySelectorAll('.side-menu button').forEach(button => button.classList.toggle('active', button === item));
+        document.querySelectorAll('.game-screen').forEach(screen => screen.classList.toggle('active', screen.id === 'game-' + destination));
+        settingsPanel.classList.toggle('open', destination === 'settings');
+        closeMenu();
       });
+    });
+    closeSettings.addEventListener('click', () => {
+      settingsPanel.classList.remove('open');
+      document.querySelectorAll('.side-menu button').forEach(button => button.classList.toggle('active', button.dataset.screen === 'sphere'));
     });
 
     let clickerScore = Number(localStorage.getItem('gaming-clicker-score') || 0);
@@ -224,16 +274,6 @@
     const timeEl = document.getElementById('time');
     const bestEl = document.getElementById('best');
     const startBtn = document.getElementById('start');
-    const menuButton = document.getElementById('menuButton');
-    const settingsPanel = document.getElementById('settingsPanel');
-    const closeSettings = document.getElementById('closeSettings');
-    function toggleSettings(force) {
-      const open = typeof force === 'boolean' ? force : !settingsPanel.classList.contains('open');
-      settingsPanel.classList.toggle('open', open);
-      menuButton.setAttribute('aria-expanded', String(open));
-    }
-    menuButton.addEventListener('click', () => toggleSettings());
-    closeSettings.addEventListener('click', () => toggleSettings(false));
     const message = document.getElementById('message');
     const submessage = document.getElementById('submessage');
     let score = 0, time = 30, timer = null, playing = false;
