@@ -84,6 +84,22 @@
     footer { color:#64718d; text-align:center; font-size:11px; margin-top:18px; letter-spacing:.08em; }
     .developer-link { display:block; width:max-content; margin:14px auto 0; padding:10px 18px; border:1px solid #56e0d155; border-radius:12px; color:#a7fff2; background:#56e0d10d; text-decoration:none; font-size:13px; font-weight:700; transition:background .2s,border-color .2s; }
     .developer-link:hover { background:#56e0d122; border-color:#56e0d1; }
+
+    .game-nav { display:flex; gap:9px; flex-wrap:wrap; margin:0 0 16px; }
+    .game-tab { flex:1; min-width:110px; padding:12px 14px; border:1px solid #ffffff20; border-radius:12px; color:#c8d3ec; background:#101727bb; cursor:pointer; font-weight:750; }
+    .game-tab.active { color:#071016; border-color:transparent; background:linear-gradient(110deg,var(--cyan),#a7c4ff); }
+    .game-screen { display:none; }
+    .game-screen.active { display:block; }
+    .clicker-box { margin-top:22px; padding:22px; border:1px solid #ffffff18; border-radius:20px; background:linear-gradient(145deg,#172744,#111827); text-align:center; }
+    .clicker-count { margin:8px 0 18px; font-size:clamp(38px,9vw,64px); font-weight:900; color:var(--cyan); font-variant-numeric:tabular-nums; }
+    .clicker-button { width:min(220px,70vw); aspect-ratio:1; border:1px solid #a7fff277; border-radius:50%; color:#06131b; font-size:25px; font-weight:950; cursor:pointer; background:radial-gradient(circle at 35% 28%,#fff 0 4%,#b5fff5 12%,#56e0d1 48%,#237a9b 100%); box-shadow:0 0 25px #56e0d166,0 0 70px #56e0d133; transition:transform .08s; }
+    .clicker-button:active { transform:scale(.94); }
+    .upgrade-row { display:flex; justify-content:center; align-items:center; gap:12px; flex-wrap:wrap; margin-top:20px; }
+    .upgrade-button { border:1px solid #a7c4ff66; border-radius:12px; padding:12px 16px; color:#eaf0ff; background:#ffffff10; font-weight:800; cursor:pointer; }
+    .upgrade-button:disabled { opacity:.4; cursor:not-allowed; }
+    .soon { min-height:260px; display:grid; place-items:center; text-align:center; }
+    .soon-icon { font-size:58px; filter:drop-shadow(0 0 22px #56e0d188); }
+
     @media(max-width:480px) { .arena{height:270px}.stat{padding:11px}.stat strong{font-size:21px}.actions{align-items:flex-start;flex-direction:column} }
     @media(prefers-reduced-motion:reduce) { *,*:before,*:after{animation:none!important;transition:none!important} }
   </style>
@@ -126,10 +142,81 @@
         <span class="hint">Подсказка: игра работает и на телефоне.</span>
       </div>
     </section>
+    <section class="panel game-screen" id="game-clicker">
+      <h1>КЛИКЕР <span>ONLINE.</span></h1>
+      <p class="intro">Нажимай на сферу, собирай очки и улучшай силу клика.</p>
+      <div class="stats">
+        <div class="stat"><small>Очки</small><strong id="clickerScore">0</strong></div>
+        <div class="stat"><small>За клик</small><strong id="clickPower">1</strong></div>
+        <div class="stat"><small>Уровень</small><strong id="clickLevel">1</strong></div>
+      </div>
+      <div class="clicker-box">
+        <div class="clicker-count" id="clickerBigCount">0</div>
+        <button class="clicker-button" id="clickerTap" aria-label="Получить очки">ЖМИ!</button>
+        <div class="upgrade-row">
+          <button class="upgrade-button" id="clickUpgrade">Улучшить клик · 25 очков</button>
+        </div>
+        <p class="hint" id="clickerHint">Каждое нажатие приносит очки.</p>
+      </div>
+    </section>
+    <section class="panel game-screen" id="game-engine">
+      <div class="soon">
+        <div>
+          <div class="soon-icon">⚙️</div>
+          <h1>СОБЕРИ <span>ДВИГАТЕЛЬ</span></h1>
+          <p class="intro">Третья игра уже запланирована. Здесь появится мастерская, где нужно будет собирать двигатель по деталям.</p>
+          <div class="tag">В разработке · игра №3</div>
+        </div>
+      </div>
+    </section>
     <footer>GAMING — маленький уголок для больших рекордов</footer>
     <a class="developer-link" href="https://t.me/ArtemLilpip" target="_blank" rel="noopener noreferrer">Разработчик</a>
   </main>
   <script>
+    document.querySelectorAll('.game-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.game-tab').forEach(item => item.classList.toggle('active', item === tab));
+        document.querySelectorAll('.game-screen').forEach(screen => screen.classList.toggle('active', screen.id === tab.dataset.game));
+      });
+    });
+
+    let clickerScore = Number(localStorage.getItem('gaming-clicker-score') || 0);
+    let clickPower = Number(localStorage.getItem('gaming-clicker-power') || 1);
+    let clickLevel = Number(localStorage.getItem('gaming-clicker-level') || 1);
+    const clickerScoreEl = document.getElementById('clickerScore');
+    const clickerBigCount = document.getElementById('clickerBigCount');
+    const clickPowerEl = document.getElementById('clickPower');
+    const clickLevelEl = document.getElementById('clickLevel');
+    const clickerTap = document.getElementById('clickerTap');
+    const clickUpgrade = document.getElementById('clickUpgrade');
+    const clickerHint = document.getElementById('clickerHint');
+    function renderClicker() {
+      clickerScoreEl.textContent = clickerScore.toLocaleString('ru-RU');
+      clickerBigCount.textContent = clickerScore.toLocaleString('ru-RU');
+      clickPowerEl.textContent = clickPower;
+      clickLevelEl.textContent = clickLevel;
+      clickUpgrade.textContent = 'Улучшить клик · ' + (clickLevel * 25) + ' очков';
+      clickUpgrade.disabled = clickerScore < clickLevel * 25;
+    }
+    clickerTap.addEventListener('click', () => {
+      clickerScore += clickPower;
+      localStorage.setItem('gaming-clicker-score', String(clickerScore));
+      renderClicker();
+    });
+    clickUpgrade.addEventListener('click', () => {
+      const cost = clickLevel * 25;
+      if (clickerScore < cost) return;
+      clickerScore -= cost;
+      clickPower++;
+      clickLevel++;
+      localStorage.setItem('gaming-clicker-score', String(clickerScore));
+      localStorage.setItem('gaming-clicker-power', String(clickPower));
+      localStorage.setItem('gaming-clicker-level', String(clickLevel));
+      clickerHint.textContent = 'Улучшение куплено! Теперь за клик +' + clickPower + '.';
+      renderClicker();
+    });
+    renderClicker();
+
     const arena = document.getElementById('arena');
     const target = document.getElementById('target');
     const overlay = document.getElementById('overlay');
