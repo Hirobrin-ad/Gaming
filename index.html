@@ -31,7 +31,24 @@
       background:radial-gradient(circle at center,#1c2a4b 0,#0b1222 72%);
       background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);
       background-size:32px 32px; }
-    .arena:after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at center,transparent 20%,#080b1466 100%); }
+    .arena:before {
+      content:""; position:absolute; inset:0; pointer-events:none; opacity:.95;
+      background:
+        linear-gradient(#14233f 0 0) 0% 100%/10% 39% no-repeat,
+        linear-gradient(#182947 0 0) 11% 100%/13% 57% no-repeat,
+        linear-gradient(#101f39 0 0) 25% 100%/9% 31% no-repeat,
+        linear-gradient(#1a2c4c 0 0) 36% 100%/15% 49% no-repeat,
+        linear-gradient(#132440 0 0) 52% 100%/10% 66% no-repeat,
+        linear-gradient(#1a2a49 0 0) 63% 100%/13% 42% no-repeat,
+        linear-gradient(#12213c 0 0) 77% 100%/10% 55% no-repeat,
+        linear-gradient(#192a49 0 0) 88% 100%/14% 35% no-repeat,
+        radial-gradient(circle at 18% 18%,#c6e7ff 0 1px,transparent 2px),
+        radial-gradient(circle at 73% 13%,#c6e7ff 0 1px,transparent 2px),
+        radial-gradient(circle at 48% 27%,#c6e7ff 0 1px,transparent 2px),
+        linear-gradient(180deg,#101b34 0%,#172746 65%,#0a1326 100%);
+      background-repeat:no-repeat;
+    }
+    .arena:after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,transparent 45%,#080b14aa 100%),radial-gradient(ellipse at center,transparent 20%,#080b1466 100%); }
     #target { display:none; position:absolute; z-index:2; width:54px; height:54px; border:0; border-radius:50%; cursor:pointer;
       background:radial-gradient(circle at 35% 30%,#fff 0 5%,#a7fff2 12%,#56e0d1 42%,#3285bb 75%);
       box-shadow:0 0 18px #56e0d1,0 0 45px #56e0d188; transform:translate(-50%,-50%); }
