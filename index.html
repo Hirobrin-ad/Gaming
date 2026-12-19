@@ -192,6 +192,7 @@
       <div class="admin-actions">
         <button id="adminAdd">➕ Начислить баллы</button>
         <button id="adminSubtract">➖ Снять баллы</button>
+        <button id="adminResetBalance">🧹 Обнулить баланс</button>
         <button id="adminCloseButton">Закрыть панель</button>
       </div>
     </section>
@@ -311,6 +312,7 @@
       renderPerkShop();
       refreshAdminPanel();
     }
+    document.getElementById('adminResetBalance').addEventListener('click',()=>{if(!confirm('Обнулить только доступный баланс? Статистика останется.'))return;sharedPoints=0;localStorage.setItem('gaming-shared-points','0');updatePointsTable();renderPerkShop();refreshAdminPanel();});
     document.getElementById('adminAdd').addEventListener('click', () => changeAdminPoints(1));
     document.getElementById('adminSubtract').addEventListener('click', () => changeAdminPoints(-1));
     document.getElementById('closeAdmin').addEventListener('click', () => adminPanel.classList.remove('open'));
@@ -346,7 +348,11 @@
     let sharedPoints=Number(localStorage.getItem('gaming-shared-points')||0);
     let pointsEarned=Number(localStorage.getItem('gaming-points-earned')||0);
     let pointsSpent=Number(localStorage.getItem('gaming-points-spent')||0);
-    let purchasedPerks=JSON.parse(localStorage.getItem('gaming-purchased-perks')||'[]');
+    const PERK_DURATION_SECONDS=60;
+    let perkExpirations=JSON.parse(localStorage.getItem('gaming-perk-expirations')||'{}');
+    let purchasedPerks=JSON.parse(localStorage.getItem('gaming-purchased-perks')||'[]').filter(id=>(perkExpirations[id]||0)>Date.now());
+    function hasPerk(id){return (perkExpirations[id]||0)>Date.now();}
+    function savePerks(){purchasedPerks=perkItems.filter(item=>hasPerk(item.id)).map(item=>item.id);localStorage.setItem('gaming-purchased-perks',JSON.stringify(purchasedPerks));localStorage.setItem('gaming-perk-expirations',JSON.stringify(perkExpirations));}
     const perkItems=[
       {id:'turbo',name:'🚀 Турбо-клик',desc:'+1 дополнительный балл за каждый клик в кликере.',price:50},
       {id:'bigTarget',name:'🎯 Большая сфера',desc:'Мишень в игре «Поймай сферу» станет крупнее.',price:80},
@@ -372,24 +378,25 @@
         const title=document.createElement('b');title.textContent=perk.name;
         const desc=document.createElement('p');desc.textContent=perk.desc;
         const button=document.createElement('button');
-        const owned=purchasedPerks.includes(perk.id);
-        button.textContent=owned?'Куплено ✓':('Купить · '+perk.price+' баллов');
+        const remaining=Math.max(0,Math.ceil(((perkExpirations[perk.id]||0)-Date.now())/1000));
+        const owned=remaining>0;
+        button.textContent=owned?('Активно · '+remaining+' сек.'):'Купить · '+perk.price+' баллов';
         button.disabled=owned||sharedPoints<perk.price;
         button.addEventListener('click',()=>{
           if(owned||sharedPoints<perk.price)return;
-          sharedPoints-=perk.price;pointsSpent+=perk.price;purchasedPerks.push(perk.id);
+          sharedPoints-=perk.price;pointsSpent+=perk.price;perkExpirations[perk.id]=Date.now()+PERK_DURATION_SECONDS*1000;savePerks();
           localStorage.setItem('gaming-shared-points',String(sharedPoints));
           localStorage.setItem('gaming-points-spent',String(pointsSpent));
-          localStorage.setItem('gaming-purchased-perks',JSON.stringify(purchasedPerks));
           applyPerks();updatePointsTable();renderPerkShop();
         });
         card.append(title,desc,button);shop.appendChild(card);
       });
     }
     function applyPerks(){
-      document.getElementById('target')?.classList.toggle('big-target',purchasedPerks.includes('bigTarget'));
-      document.getElementById('engineVisual')?.classList.toggle('neon',purchasedPerks.includes('neon'));
+      document.getElementById('target')?.classList.toggle('big-target',hasPerk('bigTarget'));
+      document.getElementById('engineVisual')?.classList.toggle('neon',hasPerk('neon'));
     }
+    setInterval(()=>{const oldCount=purchasedPerks.length;savePerks();if(oldCount!==purchasedPerks.length)applyPerks();renderPerkShop();},1000);
     updatePointsTable();renderPerkShop();applyPerks();
     const themeSelect=document.getElementById('themeSelect'),fontSelect=document.getElementById('fontSelect');
     function applyTheme(theme){document.body.classList.remove('theme-dark','theme-light','theme-blue','theme-green','theme-rainbow');document.body.classList.add('theme-'+theme);themeSelect.value=theme;localStorage.setItem('gaming-theme',theme)}
@@ -449,7 +456,7 @@
     }
     clickerTap.addEventListener('click', () => {
       clickerScore += clickPower;
-      awardPoints(clickPower + (purchasedPerks.includes('turbo') ? 1 : 0));
+      awardPoints(clickPower + (hasPerk('turbo') ? 1 : 0));
       localStorage.setItem('gaming-clicker-score', String(clickerScore));
       renderClicker();
     });
@@ -514,7 +521,7 @@
           if(engineLocked)return;
           if(option[2]===stage.correct){
             engineLocked=true;engineScore+=10;engineStage++;
-            awardPoints(purchasedPerks.includes('engineBonus')?20:10);
+            awardPoints(hasPerk('engineBonus')?20:10);
             button.classList.add('correct');
             engineFeedback.textContent=stage.ok+' +10 очков';
             engineHint.textContent='Этап пройден!';
@@ -632,7 +639,7 @@
     }
     function start() {
       clearInterval(timer);
-      score = 0; time = purchasedPerks.includes('extraTime') ? 45 : 30; playing = true;
+      score = 0; time = hasPerk('extraTime') ? 45 : 30; playing = true;
       scoreEl.textContent = score;
       timeEl.textContent = time;
       overlay.style.display = 'none';
