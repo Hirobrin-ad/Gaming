@@ -175,6 +175,7 @@
         <p class="hint">Пять бонусов за игровые баллы — никаких реальных платежей.</p>
         <div class="perk-shop" id="perkShop"></div>
       </div>
+      <div class="settings-group"><h3>🌐 Язык</h3><div class="setting-control"><label for="languageSelect">Язык сайта</label><select id="languageSelect"><option value="ru">Русский</option><option value="en">English</option><option value="uk">Українська</option></select></div></div>
       <div class="settings-group"><h3>🎨 Оформление</h3>
         <div class="setting-control"><label for="themeSelect">Тема сайта</label><select id="themeSelect"><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="blue">Синяя</option><option value="green">Зелёная</option><option value="rainbow">Радужная</option></select></div>
         <div class="setting-control"><label for="fontSelect">Шрифт</label><select id="fontSelect"><option value="system">Системный</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Моноширинный</option></select></div>
@@ -398,6 +399,69 @@
     }
     setInterval(()=>{const oldCount=purchasedPerks.length;savePerks();if(oldCount!==purchasedPerks.length)applyPerks();renderPerkShop();},1000);
     updatePointsTable();renderPerkShop();applyPerks();
+
+    const languageSelect=document.getElementById('languageSelect');
+    const translations={
+      "Поймай сферу":["Catch the Sphere","Спіймай сферу"],"Собери двигатель":["Build an Engine","Збери двигун"],"Настройки":["Settings","Налаштування"],
+      "Настройки сайта":["Site settings","Налаштування сайту"],"Язык":["Language","Мова"],"Язык сайта":["Site language","Мова сайту"],
+      "Русский":["Russian","Російська"],"Тёмная":["Dark","Темна"],"Светлая":["Light","Світла"],"Синяя":["Blue","Синя"],"Зелёная":["Green","Зелена"],"Радужная":["Rainbow","Веселкова"],
+      "Шрифт":["Font","Шрифт"],"Системный":["System","Системний"],"Моноширинный":["Monospace","Моноширинний"],"Фоновый эффект":["Background effect","Фоновий ефект"],"Без эффекта":["None","Без ефекту"],"Падающие смайлики":["Falling emojis","Падаючі смайлики"],
+      "🎮 Игровой прогресс":["🎮 Game progress","🎮 Ігровий прогрес"],"Сбросить очки и рекорды. Монеты и покупки останутся.":["Reset scores and records. Coins and purchases will remain.","Скинути очки та рекорди. Монети й покупки залишаться."],"Обнулить все очки":["Reset all scores","Обнулити всі очки"],
+      "🏆 Общие баллы":["🏆 Shared points","🏆 Спільні бали"],"Всего заработано":["Total earned","Усього зароблено"],"Доступно сейчас":["Available now","Доступно зараз"],"Потрачено в магазине":["Spent in shop","Витрачено в крамниці"],"Баллы начисляются во всех трёх играх и сохраняются на этом устройстве.":["Points are earned in all three games and saved on this device.","Бали нараховуються в усіх трьох іграх і зберігаються на цьому пристрої."],
+      "🛒 Магазин улучшений":["🛒 Upgrade shop","🛒 Крамниця покращень"],"Пять бонусов за игровые баллы — никаких реальных платежей.":["Five bonuses for game points — no real payments.","П'ять бонусів за ігрові бали — жодних реальних платежів."],
+      "🎨 Оформление":["🎨 Appearance","🎨 Оформлення"],"Тема сайта":["Site theme","Тема сайту"],"Шрифт":["Font","Шрифт"],
+      "🔐 Админ-панель":["🔐 Admin panel","🔐 Панель адміністратора"],"Управление игровыми баллами на этом устройстве.":["Manage game points on this device.","Керування ігровими балами на цьому пристрої."],"Баланс":["Balance","Баланс"],"Потрачено":["Spent","Витрачено"],"➕ Начислить баллы":["➕ Add points","➕ Додати бали"],"➖ Снять баллы":["➖ Remove points","➖ Зняти бали"],"🧹 Обнулить баланс":["🧹 Reset balance","🧹 Обнулити баланс"],"Закрыть панель":["Close panel","Закрити панель"],
+      "Очки":["Score","Очки"],"Время":["Time","Час"],"Рекорд":["Best","Рекорд"],"Готов начать?":["Ready to start?","Готовий почати?"],"Жми кнопку ниже — и погнали.":["Press the button below and let's go.","Тисни кнопку нижче — і вперед."],"Начать игру":["Start game","Почати гру"],"Играть снова":["Play again","Грати знову"],"Заново":["Restart","Заново"],"Подсказка: игра работает и на телефоне.":["Tip: the game works on phones too.","Підказка: гра працює і на телефоні."],
+      "🛍️ Магазинчик":["🛍️ Mini shop","🛍️ Крамничка"],"Фон арены:":["Arena background:","Тло арени:"],"Ночной город":["Night city","Нічне місто"],"Белый":["White","Білий"],"Фиолетовый":["Purple","Фіолетовий"],"Закат":["Sunset","Захід сонця"],"Монеты:":["Coins:","Монети:"],"Лови сферы — получай монеты. Купленные цвета сохраняются на устройстве.":["Catch spheres to earn coins. Purchased colors are saved on this device.","Лови сфери — отримуй монети. Придбані кольори зберігаються на пристрої."],
+      "КЛИКЕР":["CLICKER","КЛІКЕР"],"Нажимай на сферу, собирай очки и улучшай силу клика.":["Tap the sphere, collect points and upgrade your click power.","Натискай на сферу, збирай очки та покращуй силу кліку."],"За клик":["Per click","За клік"],"Уровень":["Level","Рівень"],"ЖМИ!":["TAP!","ТИЦЯЙ!"],"Улучшить клик · 25 очков":["Upgrade click · 25 points","Покращити клік · 25 балів"],"Каждое нажатие приносит очки.":["Every tap earns points.","Кожне натискання приносить бали."],
+      "СОБЕРИ":["BUILD","ЗБЕРИ"],"ДВИГАТЕЛЬ":["ENGINE","ДВИГУН"],"Мастерская открыта. Выбирай нужную деталь и собери двигатель по этапам.":["The workshop is open. Choose the right part and assemble the engine step by step.","Майстерню відкрито. Обирай потрібну деталь і збери двигун поетапно."],"Этап":["Stage","Етап"],"Детали":["Parts","Деталі"],"ТВОЙ ДВИГАТЕЛЬ":["YOUR ENGINE","ТВІЙ ДВИГУН"],"С чего начнём сборку?":["Where should we start?","З чого почнемо складання?"],"Выбери первую деталь.":["Choose the first part.","Обери першу деталь."],"Следующий этап":["Next stage","Наступний етап"],"За правильный выбор — +10 очков.":["Correct choice — +10 points.","За правильний вибір — +10 балів."],"Начать заново":["Start over","Почати знову"],"GAMING — маленький уголок для больших рекордов":["GAMING — a little corner for big records","GAMING — маленький куточок для великих рекордів"],"Разработчик":["Developer","Розробник"],
+      "Время вышло!":["Time's up!","Час вийшов!"],"Твой результат: ":"Your score: "," очков. Попробуешь ещё?":[" points. Want to try again?"," балів. Спробуєш ще?"],"Улучшение куплено! Теперь за клик +":["Upgrade purchased! Click power is now +","Покращення придбано! Тепер за клік +"],".":["."],"Не подходит. Попробуй другую деталь!":["Not a match. Try another part!","Не підходить. Спробуй іншу деталь!"],"Этап пройден!":["Stage complete!","Етап пройдено!"],"Готово! Двигатель собран.":["Done! The engine is assembled.","Готово! Двигун зібрано."],"Сборка завершена":["Assembly complete","Складання завершено"],"Двигатель собран! 🏁":["Engine assembled! 🏁","Двигун зібрано! 🏁"],"Ты прошёл все этапы мастерской.":["You completed all workshop stages.","Ти пройшов усі етапи майстерні."],"Собрать ещё раз":["Build again","Зібрати ще раз"],"Отлично! Основа готова.":["Great! The foundation is ready.","Чудово! Основа готова."],"Верно! Поршни на месте.":["Correct! The pistons are in place.","Правильно! Поршні на місці."],"Есть! Коленвал установлен.":["Great! The crankshaft is installed.","Є! Колінвал встановлено."],"Хорошо! Головка блока установлена.":["Good! The cylinder head is installed.","Добре! Головку блока встановлено."],"Искра есть! Свечи установлены.":["There's a spark! Spark plugs installed.","Іскра є! Свічки встановлено."],
+      "Блок цилиндров":["Cylinder block","Блок циліндрів"],"Аккумулятор":["Battery","Акумулятор"],"Колесо":["Wheel","Колесо"],"Фара":["Headlight","Фара"],"Поршни":["Pistons","Поршні"],"Болты":["Bolts","Болти"],"Шестерни":["Gears","Шестерні"],"Магнит":["Magnet","Магніт"],"Коленвал":["Crankshaft","Колінвал"],"Цепь":["Chain","Ланцюг"],"Диск колеса":["Wheel disc","Колісний диск"],"Домкрат":["Jack","Домкрат"],"Головка блока":["Cylinder head","Головка блока"],"Стекло":["Glass","Скло"],"Защита бампера":["Bumper guard","Захист бампера"],"Батарея":["Battery","Батарея"],"Свеча зажигания":["Spark plug","Свічка запалювання"],"Термометр":["Thermometer","Термометр"],"Розетка":["Socket","Розетка"],"Фонарь":["Flashlight","Ліхтар"],"Ремень":["Belt","Ремінь"],"Верёвка":["Rope","Мотузка"],"Нить":["Thread","Нитка"],"Скрепка":["Paper clip","Скріпка"],
+      "Бирюзовый":["Turquoise","Бірюзовий"],"Розовый":["Pink","Рожевий"],"Золотой":["Gold","Золотий"],"Красный":["Red","Червоний"],"Выбран":["Selected","Обрано"],"Выбрать":["Select","Обрати"],"Купить":["Buy","Купити"],"Активно":["Active","Активно"]," сек.":[" sec."," с."]," баллов":[" points"," балів"]
+    };
+    const reverseTranslations={};
+    Object.entries(translations).forEach(([ru,values])=>{reverseTranslations[values[0]]=ru;reverseTranslations[values[1]]=ru;});
+    let currentLanguage=localStorage.getItem('gaming-language')||'ru';
+    function translateValue(value){
+      const trimmed=value.trim();const source=reverseTranslations[trimmed]||trimmed;const translated=translations[source]?.[currentLanguage==='en'?0:1];
+      if(translated)return value.replace(trimmed,translated);
+      let result=value;
+      if(currentLanguage!=='ru'){
+        result=result.replace('Купить · ','Buy · ').replace('Купить · ','Купити · ');
+        if(currentLanguage==='uk')result=result.replace('Buy · ','Купити · ');
+        result=result.replace('Активно · ','Active · ');
+        if(currentLanguage==='uk')result=result.replace('Active · ','Активно · ');
+      }
+      return result;
+    }
+    function applyLanguage(language){
+      currentLanguage=language;localStorage.setItem('gaming-language',language);languageSelect.value=language;
+      document.documentElement.lang=language;document.title=language==='en'?'GAMING — game':language==='uk'?'GAMING — гра':'GAMING — игра';
+      const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
+      while(node=walker.nextNode()){
+        const base=node.dataset?.translationSource||reverseTranslations[node.nodeValue.trim()]||node.nodeValue.trim();
+        if(node.nodeValue.trim()){
+          if(!node.dataset){} 
+          const translated=translations[base]?.[language==='en'?0:1];
+          if(language==='ru')node.nodeValue=base;
+          else if(translated)node.nodeValue=node.nodeValue.replace(node.nodeValue.trim(),translated);
+        }
+      }
+      document.querySelectorAll('[aria-label]').forEach(el=>{
+        const raw=el.getAttribute('data-label-source')||reverseTranslations[el.getAttribute('aria-label')]||el.getAttribute('aria-label');
+        if(!el.hasAttribute('data-label-source'))el.setAttribute('data-label-source',raw);
+        const t=translations[raw]?.[language==='en'?0:1];if(language==='ru')el.setAttribute('aria-label',raw);else if(t)el.setAttribute('aria-label',t);
+      });
+      if(typeof renderPerkShop==='function')renderPerkShop();
+      if(typeof renderShop==='function')renderShop();
+      if(typeof renderClicker==='function')renderClicker();
+      if(typeof renderEngine==='function')renderEngine();
+    }
+    languageSelect.addEventListener('change',()=>applyLanguage(languageSelect.value));
+    const languageObserver=new MutationObserver(records=>{if(currentLanguage==='ru')return;for(const record of records){record.addedNodes?.forEach(n=>{if(n.nodeType===Node.TEXT_NODE){const t=translateValue(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t;}else if(n.nodeType===Node.ELEMENT_NODE){const walker=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let child;while(child=walker.nextNode()){const t=translateValue(child.nodeValue);if(t!==child.nodeValue)child.nodeValue=t;}}});}});
+    languageObserver.observe(document.body,{childList:true,subtree:true});
+    languageSelect.value=currentLanguage;
+    
     const themeSelect=document.getElementById('themeSelect'),fontSelect=document.getElementById('fontSelect');
     function applyTheme(theme){document.body.classList.remove('theme-dark','theme-light','theme-blue','theme-green','theme-rainbow');document.body.classList.add('theme-'+theme);themeSelect.value=theme;localStorage.setItem('gaming-theme',theme)}
     function applyFont(font){document.body.classList.remove('font-arial','font-georgia','font-mono');if(font!=='system')document.body.classList.add('font-'+font);fontSelect.value=font;localStorage.setItem('gaming-font',font)}
