@@ -663,6 +663,16 @@
       }
       renderCalculator();
     }));
+    // Управление калькулятором с физической клавиатуры.
+    document.addEventListener('keydown',event=>{
+      if(event.target.matches('input,textarea,select,[contenteditable="true"]'))return;
+      const keyMap={Enter:'=', '=':'=', Escape:'clear',Backspace:'clear',',':'.'};
+      const action=keyMap[event.key]||event.key;
+      if(/^\\d$/.test(action)||['+','-','*','/','.','=','clear'].includes(action)){
+        const button=document.querySelector('[data-calc="'+action+'"]');
+        if(button){event.preventDefault();button.click();}
+      }
+    });
 
     const arena = document.getElementById('arena');
     const target = document.getElementById('target');
