@@ -26,7 +26,16 @@
     body.theme-green{--bg:#071f18;--panel:#103629;--muted:#a6cbbb;--cyan:#58e0a1;--blue:#45b987}body.theme-green .panel,body.theme-green .settings-panel{background:#103629ed;border-color:#58e0a155}body.theme-green .side-menu{background:#08291e}
     body.font-arial{font-family:Arial,Helvetica,sans-serif}body.font-georgia{font-family:Georgia,"Times New Roman",serif}body.font-mono{font-family:"SFMono-Regular",Consolas,monospace}
 
-    .settings-heading { display:flex;align-items:center;justify-content:space-between; }
+
+    body{position:relative;isolation:isolate}
+    #ambientEffects{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+    body.effect-rainbow #ambientEffects{background:linear-gradient(125deg,#ff4b6e,#ffb347,#f9f871,#55df9a,#50b7ff,#a66bff,#ff65c5);background-size:400% 400%;animation:rainbowFlow 14s ease infinite;opacity:.34}
+    @keyframes rainbowFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+    .falling-emoji{position:absolute;top:-50px;animation:emojiFall linear forwards;user-select:none;filter:drop-shadow(0 2px 5px #0005)}
+    @keyframes emojiFall{to{transform:translate3d(var(--drift),110vh,0) rotate(var(--spin));opacity:.15}}
+    body.theme-light.effect-rainbow #ambientEffects{opacity:.23}
+    @media(prefers-reduced-motion:reduce){body.effect-rainbow #ambientEffects{animation:none}.falling-emoji{display:none}}
+\n    .settings-heading { display:flex;align-items:center;justify-content:space-between; }
     .settings-heading h2 { margin:0;font-size:17px; }
     .close-settings { border:0;background:transparent;color:#dce5ff;font-size:26px;cursor:pointer; }
     .side-menu { position:fixed;z-index:20;inset:0 auto 0 0;width:min(280px,82vw);padding:24px 18px;background:#0d1424;border-right:1px solid #ffffff20;box-shadow:20px 0 60px #0009;transform:translateX(-105%);transition:transform .25s ease; }
@@ -130,7 +139,7 @@
   </style>
 </head>
 <body>
-  <main class="wrap">
+  <div id="ambientEffects" aria-hidden="true"></div>\n  <main class="wrap">
     <header><div class="logo">GAMING</div><button class="menu-button" id="menuButton" aria-label="Открыть меню игр" aria-expanded="false"><span></span><span></span><span></span></button></header>
     <div class="menu-backdrop" id="menuBackdrop"></div>
     <nav class="side-menu" id="sideMenu" aria-label="Навигация">
@@ -146,6 +155,7 @@
       <div class="settings-group"><h3>🎨 Оформление</h3>
         <div class="setting-control"><label for="themeSelect">Тема сайта</label><select id="themeSelect"><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="blue">Синяя</option><option value="green">Зелёная</option></select></div>
         <div class="setting-control"><label for="fontSelect">Шрифт</label><select id="fontSelect"><option value="system">Системный</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Моноширинный</option></select></div>
+        <div class="setting-control"><label for="backgroundEffectSelect">Фоновый эффект</label><select id="backgroundEffectSelect"><option value="none">Без эффекта</option><option value="rainbow">Радуга</option><option value="emojis">Падающие смайлики</option></select></div>
       </div>
     </section>
     <section class="panel game-screen active" id="game-sphere">
@@ -244,7 +254,32 @@
     applyTheme(localStorage.getItem('gaming-theme')||'dark');applyFont(localStorage.getItem('gaming-font')||'system');
     themeSelect.addEventListener('change',()=>applyTheme(themeSelect.value));fontSelect.addEventListener('change',()=>applyFont(fontSelect.value));
     document.getElementById('resetScores').addEventListener('click',()=>{if(!confirm('Обнулить очки и рекорды во всех играх? Это нельзя отменить.'))return;localStorage.setItem('gaming-best','0');localStorage.setItem('gaming-clicker-score','0');best=0;clickerScore=0;score=0;scoreEl.textContent='0';bestEl.textContent='0';clickerScoreEl.textContent='0';clickerBigCount.textContent='0';renderClicker();alert('Очки и рекорды обнулены!')});
-    closeSettings.addEventListener('click', () => {
+
+    const backgroundEffectSelect=document.getElementById('backgroundEffectSelect');
+    let emojiTimer=null;
+    function spawnFallingEmoji(){
+      if(document.body.classList.contains('effect-emojis') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+        const emoji=document.createElement('span');emoji.className='falling-emoji';
+        emoji.textContent=['😀','🤤','✨','🌈','💀','😎','⭐','🎮'][Math.floor(Math.random()*8)];
+        emoji.style.left=Math.random()*100+'vw';emoji.style.fontSize=(18+Math.random()*22)+'px';
+        emoji.style.animationDuration=(5+Math.random()*6)+'s';
+        emoji.style.setProperty('--drift',(Math.random()*160-80)+'px');
+        emoji.style.setProperty('--spin',(Math.random()*360-180)+'deg');
+        document.getElementById('ambientEffects').appendChild(emoji);
+        setTimeout(()=>emoji.remove(),12000);
+      }
+    }
+    function applyBackgroundEffect(effect){
+      document.body.classList.remove('effect-rainbow','effect-emojis');
+      if(effect!=='none')document.body.classList.add('effect-'+effect);
+      backgroundEffectSelect.value=effect;
+      localStorage.setItem('gaming-background-effect',effect);
+      if(emojiTimer){clearInterval(emojiTimer);emojiTimer=null}
+      if(effect==='emojis')emojiTimer=setInterval(spawnFallingEmoji,650);
+    }
+    applyBackgroundEffect(localStorage.getItem('gaming-background-effect')||'none');
+    backgroundEffectSelect.addEventListener('change',()=>applyBackgroundEffect(backgroundEffectSelect.value));
+\n    closeSettings.addEventListener('click', () => {
       settingsPanel.classList.remove('open');
       document.querySelectorAll('.side-menu button').forEach(button => button.classList.toggle('active', button.dataset.screen === 'sphere'));
     });
