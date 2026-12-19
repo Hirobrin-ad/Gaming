@@ -167,6 +167,7 @@
       <button data-screen="clicker">🖱️ <span>Кликер</span></button>
       <button data-screen="engine">⚙️ <span>Собери двигатель</span></button>
       <button data-screen="calculator">🧮 <span>Калькулятор</span></button>
+      <button data-screen="help">📖 <span>Пояснения</span></button>
       <button data-screen="settings">⚙️ <span>Настройки</span></button>
     </nav>
     <section class="settings-panel" id="settingsPanel" aria-label="Настройки сайта">
@@ -290,6 +291,35 @@
           <button class="calc-key calc-zero" data-calc="0">0</button><button class="calc-key" data-calc=".">,</button><button class="calc-key calc-equals" data-calc="=">=</button>
         </div>
       </div>
+    </section>
+    <section class="panel game-screen" id="game-help">
+      <h1>СПРАВКА <span>GAMING.</span></h1>
+      <p class="intro">Добро пожаловать! Здесь собраны правила и подсказки ко всем разделам сайта.</p>
+      <div class="settings-group">
+        <h3>🎯 Поймай сферу</h3>
+        <p class="hint">Нажми «Начать игру» и успей поймать как можно больше сфер за 30 секунд. За каждое попадание получаешь монеты и общие баллы. В магазине можно открывать новые цвета сферы и менять фон арены.</p>
+      </div>
+      <div class="settings-group">
+        <h3>🖱️ Кликер</h3>
+        <p class="hint">Нажимай на большую сферу, чтобы зарабатывать очки. Трать очки на улучшение силы клика: чем выше уровень, тем больше очков за одно нажатие.</p>
+      </div>
+      <div class="settings-group">
+        <h3>⚙️ Собери двигатель</h3>
+        <p class="hint">На каждом этапе выбери правильную деталь из четырёх вариантов. За правильный ответ начисляется 10 очков. Пройди все шесть этапов и установи рекорд!</p>
+      </div>
+      <div class="settings-group">
+        <h3>🧮 Калькулятор</h3>
+        <p class="hint">Поддерживает сложение, вычитание, умножение, деление, проценты и смену знака. Можно нажимать кнопки на экране или использовать клавиатуру: Enter — равно, Escape и Backspace — сброс.</p>
+      </div>
+      <div class="settings-group">
+        <h3>🏆 Общие баллы и магазин</h3>
+        <p class="hint">Общие баллы начисляются за действия в играх и доступны для покупки временных улучшений. Каждое улучшение действует 60 секунд. Баланс и прогресс сохраняются в памяти браузера на этом устройстве.</p>
+      </div>
+      <div class="settings-group">
+        <h3>🎨 Настройки</h3>
+        <p class="hint">Выбирай тему, шрифт, язык сайта и фоновый эффект. Можно сбросить игровой прогресс. Изменения оформления и сохранённые результаты остаются на устройстве.</p>
+      </div>
+      <p class="hint">Приятной игры! 🤤</p>
     </section>
     <footer>GAMING — маленький уголок для больших рекордов</footer>
     <a class="developer-link" href="https://t.me/ArtemLilpip" target="_blank" rel="noopener noreferrer">Разработчик</a>
@@ -428,6 +458,14 @@
 
     const languageSelect=document.getElementById('languageSelect');
     const translations={
+      "Пояснения":["Help & Guide","Пояснення"],"СПРАВКА":["HELP","ДОВІДКА"],"Добро пожаловать! Здесь собраны правила и подсказки ко всем разделам сайта.":["Welcome! Here are the rules and tips for every section of the site.","Ласкаво просимо! Тут зібрані правила й підказки до всіх розділів сайту."],
+      "Нажми «Начать игру» и успей поймать как можно больше сфер за 30 секунд. За каждое попадание получаешь монеты и общие баллы. В магазине можно открывать новые цвета сферы и менять фон арены.":["Press “Start game” and catch as many spheres as possible in 30 seconds. Each hit earns coins and shared points. Unlock sphere colors and change the arena background in the shop.","Натисни «Почати гру» та спіймай якомога більше сфер за 30 секунд. За кожне влучання отримуєш монети й спільні бали. У крамниці можна відкривати нові кольори сфери та змінювати тло арени."],
+      "Нажимай на большую сферу, чтобы зарабатывать очки. Трать очки на улучшение силы клика: чем выше уровень, тем больше очков за одно нажатие.":["Tap the large sphere to earn points. Spend points to increase click power: the higher the level, the more points each tap earns.","Натискай на велику сферу, щоб заробляти бали. Витрачай бали на покращення сили кліку: що вищий рівень, то більше балів за одне натискання."],
+      "На каждом этапе выбери правильную деталь из четырёх вариантов. За правильный ответ начисляется 10 очков. Пройди все шесть этапов и установи рекорд!":["Choose the correct part from four options at each stage. Each correct answer earns 10 points. Complete all six stages and set a record!","На кожному етапі обери правильну деталь із чотирьох варіантів. За правильну відповідь нараховується 10 балів. Пройди всі шість етапів і встанови рекорд!"],
+      "Поддерживает сложение, вычитание, умножение, деление, проценты и смену знака. Можно нажимать кнопки на экране или использовать клавиатуру: Enter — равно, Escape и Backspace — сброс.":["Supports addition, subtraction, multiplication, division, percentages and sign changes. Use the on-screen buttons or keyboard: Enter = equals, Escape and Backspace = clear.","Підтримує додавання, віднімання, множення, ділення, відсотки та зміну знака. Можна натискати кнопки на екрані або використовувати клавіатуру: Enter — дорівнює, Escape і Backspace — скидання."],
+      "Общие баллы начисляются за действия в играх и доступны для покупки временных улучшений. Каждое улучшение действует 60 секунд. Баланс и прогресс сохраняются в памяти браузера на этом устройстве.":["Shared points are earned by playing and can be spent on temporary upgrades. Each upgrade lasts 60 seconds. Balance and progress are saved in this browser on this device.","Спільні бали нараховуються за гру та доступні для придбання тимчасових покращень. Кожне покращення діє 60 секунд. Баланс і прогрес зберігаються в браузері на цьому пристрої."],
+      "Выбирай тему, шрифт, язык сайта и фоновый эффект. Можно сбросить игровой прогресс. Изменения оформления и сохранённые результаты остаются на устройстве.":["Choose the theme, font, site language and background effect. You can reset game progress. Appearance settings and saved results stay on this device.","Обирай тему, шрифт, мову сайту та фоновий ефект. Можна скинути ігровий прогрес. Налаштування оформлення й збережені результати залишаються на пристрої."],
+      "Приятной игры! 🤤":["Have fun! 🤤","Гарної гри! 🤤"],
       "Поймай сферу":["Catch the Sphere","Спіймай сферу"],"Собери двигатель":["Build an Engine","Збери двигун"],"Калькулятор":["Calculator","Калькулятор"],"Обычный калькулятор для быстрых вычислений.":["A simple calculator for quick calculations.","Звичайний калькулятор для швидких обчислень."],"Настройки":["Settings","Налаштування"],
       "Настройки сайта":["Site settings","Налаштування сайту"],"Язык":["Language","Мова"],"Язык сайта":["Site language","Мова сайту"],
       "Русский":["Russian","Російська"],"Тёмная":["Dark","Темна"],"Светлая":["Light","Світла"],"Синяя":["Blue","Синя"],"Зелёная":["Green","Зелена"],"Радужная":["Rainbow","Веселкова"],
