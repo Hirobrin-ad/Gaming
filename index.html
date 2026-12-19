@@ -134,24 +134,9 @@
       <button data-screen="engine">⚙️ <span>Собери двигатель</span></button>
       <button data-screen="settings">⚙️ <span>Настройки</span></button>
     </nav>
-    <section class="settings-panel" id="settingsPanel" aria-label="Настройки игры">
-      <div class="settings-heading"><h2>Настройки</h2><button class="close-settings" id="closeSettings" aria-label="Закрыть настройки">×</button></div>
-      <section class="customize">
-        <div class="custom-row">
-          <label for="backgroundSelect">Фон арены:</label>
-          <select id="backgroundSelect">
-            <option value="night">Ночной город</option>
-            <option value="white">Белый</option>
-            <option value="purple">Фиолетовый</option>
-            <option value="sunset">Закат</option>
-          </select>
-        </div>
-        <div class="custom-row">
-          <span class="coin-line">Монеты: <span id="coins">0</span> 🪙</span>
-        </div>
-        <div class="shop" id="colorShop"></div>
-        <p class="shop-note">Лови сферы — получай монеты. Купленные цвета сохраняются на устройстве.</p>
-      </section>
+    <section class="settings-panel" id="settingsPanel" aria-label="Настройки сайта">
+      <div class="settings-heading"><h2>Настройки сайта</h2><button class="close-settings" id="closeSettings" aria-label="Закрыть настройки">×</button></div>
+      <p class="hint">Общие настройки сайта появятся здесь.</p>
     </section>
     <section class="panel game-screen active" id="game-sphere">
       <h1>GAMING <span>ONLINE.</span></h1>
@@ -168,6 +153,22 @@
         <button class="primary" id="start">Начать игру</button>
         <span class="hint">Подсказка: игра работает и на телефоне.</span>
       </div>
+            <section class="customize" aria-label="Магазин сферы">
+        <h2>🛍️ Магазинчик</h2><div class="custom-row">
+          <label for="backgroundSelect">Фон арены:</label>
+          <select id="backgroundSelect">
+            <option value="night">Ночной город</option>
+            <option value="white">Белый</option>
+            <option value="purple">Фиолетовый</option>
+            <option value="sunset">Закат</option>
+          </select>
+        </div>
+        <div class="custom-row">
+          <span class="coin-line">Монеты: <span id="coins">0</span> 🪙</span>
+        </div>
+        <div class="shop" id="colorShop"></div>
+        <p class="shop-note">Лови сферы — получай монеты. Купленные цвета сохраняются на устройстве.</p>
+      </section>
     </section>
     <section class="panel game-screen" id="game-clicker">
       <h1>КЛИКЕР <span>ONLINE.</span></h1>
