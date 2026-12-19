@@ -303,7 +303,12 @@
       localStorage.setItem('gaming-shared-points', String(balance));
       localStorage.setItem('gaming-points-earned', String(earned));
       localStorage.setItem('gaming-points-spent', String(spent));
-      if (typeof updatePointsTable === 'function') { updatePointsTable(); renderPerkShop(); }
+      // Синхронизируем значения в памяти, чтобы игра не перезаписывала баланс старыми данными.
+      sharedPoints = balance;
+      pointsEarned = earned;
+      pointsSpent = spent;
+      updatePointsTable();
+      renderPerkShop();
       refreshAdminPanel();
     }
     document.getElementById('adminAdd').addEventListener('click', () => changeAdminPoints(1));
