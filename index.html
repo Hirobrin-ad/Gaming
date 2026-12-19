@@ -3,263 +3,130 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Сайт закрыт</title>
+  <meta name="theme-color" content="#080b14" />
+  <title>GAMING — мини-аркада</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    :root { color-scheme: dark; --bg:#080b14; --panel:#111827; --muted:#9aa8c3; --blue:#6d8cff; --cyan:#56e0d1; }
+    * { box-sizing:border-box; }
     body {
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      background: #07080f;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      color: #fff;
-      overflow: hidden;
-      padding: 24px;
+      margin:0; min-height:100vh; padding:28px 18px; display:grid; place-items:center;
+      color:#f4f7ff; font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+      background:radial-gradient(ellipse at 18% 12%,#17265a 0,transparent 36%),
+                 radial-gradient(ellipse at 85% 85%,#292052 0,transparent 34%),var(--bg);
     }
-
-    /* Анимированные световые пятна на фоне */
-    .ambient-glow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(90px);
-      opacity: 0.45;
-      animation: floatOrb 12s ease-in-out infinite alternate;
-    }
-
-    .orb-1 {
-      width: 360px;
-      height: 360px;
-      background: #5b6cff;
-      top: 15%;
-      left: 18%;
-    }
-
-    .orb-2 {
-      width: 420px;
-      height: 420px;
-      background: #a855f7;
-      bottom: 10%;
-      right: 15%;
-      animation-delay: -5s;
-    }
-
-    @keyframes floatOrb {
-      0% {
-        transform: translate(0, 0) scale(1);
-      }
-      100% {
-        transform: translate(40px, -35px) scale(1.15);
-      }
-    }
-
-    /* Мелкие летающие частицы */
-    .particles {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .particle {
-      position: absolute;
-      bottom: -10px;
-      width: 3px;
-      height: 3px;
-      background: rgba(180, 198, 255, 0.7);
-      border-radius: 50%;
-      box-shadow: 0 0 8px rgba(150, 175, 255, 0.9);
-      animation: rise linear infinite;
-    }
-
-    @keyframes rise {
-      0% {
-        transform: translateY(0) scale(0.8);
-        opacity: 0;
-      }
-      20% {
-        opacity: 0.85;
-      }
-      80% {
-        opacity: 0.5;
-      }
-      100% {
-        transform: translateY(-105vh) scale(1.2);
-        opacity: 0;
-      }
-    }
-
-    /* Центральная плашка */
-    .card {
-      position: relative;
-      z-index: 2;
-      text-align: center;
-      padding: 44px 48px;
-      border-radius: 28px;
-      background: rgba(16, 19, 32, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      backdrop-filter: blur(18px);
-      box-shadow:
-        0 25px 70px rgba(0, 0, 0, 0.7),
-        0 0 40px rgba(108, 124, 255, 0.14);
-      animation: cardEnter 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes cardEnter {
-      from {
-        opacity: 0;
-        transform: translateY(24px) scale(0.96);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .status {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: #a6b4e8;
-      margin-bottom: 20px;
-      opacity: 0;
-      animation: fadeUp 0.8s ease 0.2s forwards;
-    }
-
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #ff5e7e;
-      box-shadow: 0 0 12px #ff5e7e;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% {
-        transform: scale(1);
-        opacity: 1;
-      }
-      50% {
-        transform: scale(1.45);
-        opacity: 0.45;
-      }
-    }
-
-    .title {
-      font-size: clamp(32px, 6vw, 56px);
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.1;
-      background: linear-gradient(
-        110deg,
-        #ffffff 15%,
-        #9eb3ff 45%,
-        #d8b4fe 65%,
-        #ffffff 85%
-      );
-      background-size: 220% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation:
-        fadeUp 0.9s ease 0.35s forwards,
-        shimmer 5s linear infinite;
-      opacity: 0;
-    }
-
-    @keyframes shimmer {
-      0% {
-        background-position: 0% center;
-      }
-      100% {
-        background-position: 220% center;
-      }
-    }
-
-    .subtitle {
-      margin-top: 16px;
-      font-size: clamp(15px, 2.2vw, 18px);
-      color: #9ba4c4;
-      font-weight: 400;
-      letter-spacing: 0.01em;
-      opacity: 0;
-      animation: fadeUp 0.9s ease 0.55s forwards;
-    }
-
-    .divider {
-      width: 64px;
-      height: 2px;
-      margin: 24px auto 0;
-      border-radius: 999px;
-      background: linear-gradient(90deg, transparent, #8b9dff, transparent);
-      opacity: 0;
-      animation: fadeUp 0.9s ease 0.7s forwards;
-    }
-
-    @keyframes fadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @media (max-width: 520px) {
-      .card {
-        padding: 34px 24px;
-        border-radius: 22px;
-      }
-    }
+    .wrap { width:min(760px,100%); }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:22px; }
+    .logo { font-size:14px; letter-spacing:.28em; font-weight:900; color:#dce5ff; }
+    .live { color:#8ee9dc; font-size:12px; letter-spacing:.12em; text-transform:uppercase; }
+    .live:before { content:""; display:inline-block; width:7px; height:7px; margin:0 9px 1px 0; border-radius:50%; background:#56e0d1; box-shadow:0 0 12px #56e0d1; }
+    .panel { padding:clamp(22px,5vw,42px); border:1px solid #ffffff18; border-radius:26px; background:#101727d9; box-shadow:0 28px 90px #0008; backdrop-filter:blur(16px); }
+    h1 { margin:0; font-size:clamp(34px,8vw,60px); line-height:1; letter-spacing:-.055em; }
+    h1 span { color:var(--cyan); }
+    .intro { color:var(--muted); line-height:1.6; margin:14px 0 26px; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:18px; }
+    .stat { padding:14px; border:1px solid #ffffff12; border-radius:15px; background:#ffffff08; }
+    .stat small { display:block; color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.1em; }
+    .stat strong { display:block; margin-top:5px; font-size:25px; font-variant-numeric:tabular-nums; }
+    .arena { position:relative; height:310px; overflow:hidden; border:1px solid #8da7ff35; border-radius:19px;
+      background:radial-gradient(circle at center,#1c2a4b 0,#0b1222 72%);
+      background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);
+      background-size:32px 32px; }
+    .arena:after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(ellipse at center,transparent 20%,#080b1466 100%); }
+    #target { display:none; position:absolute; z-index:2; width:54px; height:54px; border:0; border-radius:50%; cursor:pointer;
+      background:radial-gradient(circle at 35% 30%,#fff 0 5%,#a7fff2 12%,#56e0d1 42%,#3285bb 75%);
+      box-shadow:0 0 18px #56e0d1,0 0 45px #56e0d188; transform:translate(-50%,-50%); }
+    #target:active { scale:.88; }
+    .overlay { position:absolute; z-index:3; inset:0; display:grid; place-items:center; text-align:center; padding:20px; color:#dce5ff; }
+    .overlay p { color:var(--muted); margin:8px 0 0; }
+    .actions { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:18px; flex-wrap:wrap; }
+    button.primary { border:0; border-radius:13px; padding:13px 22px; color:#071016; font-weight:800; font-size:14px; cursor:pointer;
+      background:linear-gradient(110deg,var(--cyan),#a7c4ff); box-shadow:0 8px 25px #56e0d133; }
+    button.primary:hover { filter:brightness(1.08); transform:translateY(-1px); }
+    .hint { color:var(--muted); font-size:12px; }
+    footer { color:#64718d; text-align:center; font-size:11px; margin-top:18px; letter-spacing:.08em; }
+    @media(max-width:480px) { .arena{height:270px}.stat{padding:11px}.stat strong{font-size:21px}.actions{align-items:flex-start;flex-direction:column} }
+    @media(prefers-reduced-motion:reduce) { *,*:before,*:after{animation:none!important;transition:none!important} }
   </style>
 </head>
 <body>
-  <div class="ambient-glow">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-  </div>
-
-  <div class="particles" id="particles"></div>
-
-  <main class="card">
-    <div class="status">
-      <span class="pulse-dot"></span>
-      <span>Официальное уведомление</span>
-    </div>
-    <h1 class="title">Сайт закрылся</h1>
-    <p class="subtitle">Спасибо всем, кто был с нами до самого конца</p>
-    <div class="divider"></div>
+  <main class="wrap">
+    <header><div class="logo">GAMING / LAB</div><div class="live">мини-аркада доступна</div></header>
+    <section class="panel">
+      <h1>Поймай <span>сферу.</span></h1>
+      <p class="intro">У тебя 30 секунд. Нажимай на светящуюся сферу, пока она скачет по полю. Проверим реакцию?</p>
+      <div class="stats">
+        <div class="stat"><small>Очки</small><strong id="score">0</strong></div>
+        <div class="stat"><small>Время</small><strong><span id="time">30</span>с</strong></div>
+        <div class="stat"><small>Рекорд</small><strong id="best">0</strong></div>
+      </div>
+      <div class="arena" id="arena">
+        <div class="overlay" id="overlay"><div><strong id="message">Готов начать?</strong><p id="submessage">Жми кнопку ниже — и погнали.</p></div></div>
+        <button id="target" aria-label="Поймать светящуюся сферу"></button>
+      </div>
+      <div class="actions">
+        <button class="primary" id="start">Начать игру</button>
+        <span class="hint">Подсказка: игра работает и на телефоне.</span>
+      </div>
+    </section>
+    <footer>GAMING — маленький уголок для больших рекордов</footer>
   </main>
-
   <script>
-    const container = document.getElementById("particles");
-    for (let i = 0; i < 28; i++) {
-      const p = document.createElement("span");
-      p.className = "particle";
-      p.style.left = Math.random() * 100 + "vw";
-      p.style.animationDuration = 7 + Math.random() * 10 + "s";
-      p.style.animationDelay = Math.random() * 8 + "s";
-      p.style.opacity = (0.3 + Math.random() * 0.6).toFixed(2);
-      container.appendChild(p);
+    const arena = document.getElementById('arena');
+    const target = document.getElementById('target');
+    const overlay = document.getElementById('overlay');
+    const scoreEl = document.getElementById('score');
+    const timeEl = document.getElementById('time');
+    const bestEl = document.getElementById('best');
+    const startBtn = document.getElementById('start');
+    const message = document.getElementById('message');
+    const submessage = document.getElementById('submessage');
+    let score = 0, time = 30, timer = null, playing = false;
+    let best = Number(localStorage.getItem('gaming-best') || 0);
+    bestEl.textContent = best;
+
+    function moveTarget() {
+      const pad = 32;
+      const x = pad + Math.random() * Math.max(1, arena.clientWidth - pad * 2);
+      const y = pad + Math.random() * Math.max(1, arena.clientHeight - pad * 2);
+      target.style.left = x + 'px';
+      target.style.top = y + 'px';
     }
+    function finish() {
+      playing = false;
+      clearInterval(timer);
+      target.style.display = 'none';
+      overlay.style.display = 'grid';
+      message.textContent = 'Время вышло!';
+      submessage.textContent = 'Твой результат: ' + score + ' очков. Попробуешь ещё?';
+      startBtn.textContent = 'Играть снова';
+      if (score > best) {
+        best = score;
+        localStorage.setItem('gaming-best', String(best));
+        bestEl.textContent = best;
+      }
+    }
+    function start() {
+      clearInterval(timer);
+      score = 0; time = 30; playing = true;
+      scoreEl.textContent = score;
+      timeEl.textContent = time;
+      overlay.style.display = 'none';
+      target.style.display = 'block';
+      startBtn.textContent = 'Заново';
+      moveTarget();
+      timer = setInterval(() => {
+        time--;
+        timeEl.textContent = time;
+        if (time <= 0) finish();
+      }, 1000);
+    }
+    target.addEventListener('click', () => {
+      if (!playing) return;
+      score++;
+      scoreEl.textContent = score;
+      moveTarget();
+    });
+    startBtn.addEventListener('click', start);
   </script>
 </body>
 </html>
