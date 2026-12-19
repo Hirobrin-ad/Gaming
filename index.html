@@ -434,23 +434,22 @@
       }
       return result;
     }
+    function translateNode(node){
+      if(node.nodeType!==Node.TEXT_NODE||!node.nodeValue.trim())return;
+      if(typeof node.__ruText==='undefined')node.__ruText=node.nodeValue;
+      const raw=node.__ruText;
+      const translated=translations[raw.trim()]?.[currentLanguage==='en'?0:1];
+      node.nodeValue=currentLanguage==='ru'?raw:(translated?raw.replace(raw.trim(),translated):raw);
+    }
     function applyLanguage(language){
       currentLanguage=language;localStorage.setItem('gaming-language',language);languageSelect.value=language;
       document.documentElement.lang=language;document.title=language==='en'?'GAMING — game':language==='uk'?'GAMING — гра':'GAMING — игра';
       const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let node;
-      while(node=walker.nextNode()){
-        const base=node.dataset?.translationSource||reverseTranslations[node.nodeValue.trim()]||node.nodeValue.trim();
-        if(node.nodeValue.trim()){
-          if(!node.dataset){} 
-          const translated=translations[base]?.[language==='en'?0:1];
-          if(language==='ru')node.nodeValue=base;
-          else if(translated)node.nodeValue=node.nodeValue.replace(node.nodeValue.trim(),translated);
-        }
-      }
+      while(node=walker.nextNode())translateNode(node);
       document.querySelectorAll('[aria-label]').forEach(el=>{
-        const raw=el.getAttribute('data-label-source')||reverseTranslations[el.getAttribute('aria-label')]||el.getAttribute('aria-label');
+        const raw=el.getAttribute('data-label-source')||el.getAttribute('aria-label');
         if(!el.hasAttribute('data-label-source'))el.setAttribute('data-label-source',raw);
-        const t=translations[raw]?.[language==='en'?0:1];if(language==='ru')el.setAttribute('aria-label',raw);else if(t)el.setAttribute('aria-label',t);
+        const t=translations[raw]?.[language==='en'?0:1];el.setAttribute('aria-label',language==='ru'?raw:(t||raw));
       });
       if(typeof renderPerkShop==='function')renderPerkShop();
       if(typeof renderShop==='function')renderShop();
@@ -458,7 +457,7 @@
       if(typeof renderEngine==='function')renderEngine();
     }
     languageSelect.addEventListener('change',()=>applyLanguage(languageSelect.value));
-    const languageObserver=new MutationObserver(records=>{if(currentLanguage==='ru')return;for(const record of records){record.addedNodes?.forEach(n=>{if(n.nodeType===Node.TEXT_NODE){const t=translateValue(n.nodeValue);if(t!==n.nodeValue)n.nodeValue=t;}else if(n.nodeType===Node.ELEMENT_NODE){const walker=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let child;while(child=walker.nextNode()){const t=translateValue(child.nodeValue);if(t!==child.nodeValue)child.nodeValue=t;}}});}});
+    const languageObserver=new MutationObserver(records=>{for(const record of records){record.addedNodes?.forEach(n=>{if(n.nodeType===Node.TEXT_NODE)translateNode(n);else if(n.nodeType===Node.ELEMENT_NODE){const walker=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let child;while(child=walker.nextNode())translateNode(child);}});}});
     languageObserver.observe(document.body,{childList:true,subtree:true});
     languageSelect.value=currentLanguage;
     
@@ -728,6 +727,7 @@
       moveTarget();
     });
     startBtn.addEventListener('click', start);
+    applyLanguage(currentLanguage);
   </script>
 </body>
 </html>
