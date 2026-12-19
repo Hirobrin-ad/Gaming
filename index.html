@@ -48,7 +48,28 @@
         linear-gradient(180deg,#101b34 0%,#172746 65%,#0a1326 100%);
       background-repeat:no-repeat;
     }
+    .arena.bg-white { background:linear-gradient(135deg,#f7f9ff,#dce6f5); border-color:#c5d2e6; }
+    .arena.bg-white:before { display:none; }
+    .arena.bg-white:after { background:radial-gradient(ellipse at center,transparent 25%,#64748b18 100%); }
+    .arena.bg-purple { background:linear-gradient(135deg,#241044,#6b3b91 55%,#15102d); }
+    .arena.bg-purple:before { display:none; }
+    .arena.bg-sunset { background:linear-gradient(180deg,#f3a36b 0%,#a64f75 55%,#24264c 100%); }
+    .arena.bg-sunset:before { display:none; }
+    .arena.bg-night:before { display:block; }
+    .arena.bg-white .overlay { color:#172033; }
+    .arena.bg-white .overlay p { color:#526078; }
     .arena:after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(180deg,transparent 45%,#080b14aa 100%),radial-gradient(ellipse at center,transparent 20%,#080b1466 100%); }
+    .customize { margin-top:22px; padding:17px; border:1px solid #ffffff15; border-radius:17px; background:#ffffff06; }
+    .customize h2 { margin:0 0 12px; font-size:15px; }
+    .custom-row { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin:10px 0; }
+    .custom-row label { color:var(--muted); font-size:13px; }
+    .custom-row select { max-width:100%; padding:10px 12px; color:#f4f7ff; background:#18243a; border:1px solid #ffffff25; border-radius:10px; }
+    .coin-line { color:#f5d477; font-size:13px; font-weight:800; }
+    .shop { display:flex; gap:8px; flex-wrap:wrap; }
+    .shop-item { display:flex; align-items:center; gap:7px; padding:9px 11px; border:1px solid #ffffff25; border-radius:11px; color:#eef3ff; background:#ffffff09; cursor:pointer; font-size:12px; }
+    .shop-item:disabled { opacity:.45; cursor:not-allowed; }
+    .swatch { width:13px; height:13px; border-radius:50%; box-shadow:0 0 9px currentColor; }
+    .shop-note { color:var(--muted); font-size:11px; margin:9px 0 0; }
     #target { display:none; position:absolute; z-index:2; width:54px; height:54px; border:0; border-radius:50%; cursor:pointer;
       background:radial-gradient(circle at 35% 30%,#fff 0 5%,#a7fff2 12%,#56e0d1 42%,#3285bb 75%);
       box-shadow:0 0 18px #56e0d1,0 0 45px #56e0d188; transform:translate(-50%,-50%); }
@@ -82,6 +103,23 @@
         <div class="overlay" id="overlay"><div><strong id="message">Готов начать?</strong><p id="submessage">Жми кнопку ниже — и погнали.</p></div></div>
         <button id="target" aria-label="Поймать светящуюся сферу"></button>
       </div>
+      <section class="customize">
+        <h2>Настройка игры</h2>
+        <div class="custom-row">
+          <label for="backgroundSelect">Фон арены:</label>
+          <select id="backgroundSelect">
+            <option value="night">Ночной город</option>
+            <option value="white">Белый</option>
+            <option value="purple">Фиолетовый</option>
+            <option value="sunset">Закат</option>
+          </select>
+        </div>
+        <div class="custom-row">
+          <span class="coin-line">Монеты: <span id="coins">0</span> 🪙</span>
+        </div>
+        <div class="shop" id="colorShop"></div>
+        <p class="shop-note">Лови сферы — получай монеты. Цвета покупаются один раз и остаются навсегда на этом устройстве.</p>
+      </section>
       <div class="actions">
         <button class="primary" id="start">Начать игру</button>
         <span class="hint">Подсказка: игра работает и на телефоне.</span>
@@ -102,7 +140,65 @@
     const submessage = document.getElementById('submessage');
     let score = 0, time = 30, timer = null, playing = false;
     let best = Number(localStorage.getItem('gaming-best') || 0);
+    let coins = Number(localStorage.getItem('gaming-coins') || 0);
+    const coinsEl = document.getElementById('coins');
+    const backgroundSelect = document.getElementById('backgroundSelect');
+    const colorShop = document.getElementById('colorShop');
+    const sphereColors = [
+      { id:'cyan', name:'Бирюзовый', price:0, light:'#a7fff2', mid:'#56e0d1', dark:'#3285bb' },
+      { id:'pink', name:'Розовый', price:10, light:'#ffd5f2', mid:'#ff62bd', dark:'#a92e82' },
+      { id:'gold', name:'Золотой', price:20, light:'#fff1ad', mid:'#ffc83d', dark:'#b87912' },
+      { id:'purple', name:'Фиолетовый', price:30, light:'#ead5ff', mid:'#a66bff', dark:'#6032b5' },
+      { id:'red', name:'Красный', price:40, light:'#ffc1c1', mid:'#ff5555', dark:'#a51f35' }
+    ];
+    let selectedColor = localStorage.getItem('gaming-sphere-color') || 'cyan';
+    let unlockedColors = JSON.parse(localStorage.getItem('gaming-unlocked-colors') || '["cyan"]');
+    const savedBackground = localStorage.getItem('gaming-background') || 'night';
+    backgroundSelect.value = savedBackground;
+    arena.classList.add('bg-' + savedBackground);
     bestEl.textContent = best;
+    coinsEl.textContent = coins;
+
+    function applySphereColor() {
+      const color = sphereColors.find(item => item.id === selectedColor) || sphereColors[0];
+      target.style.background = `radial-gradient(circle at 35% 30%,#fff 0 5%,${color.light} 12%,${color.mid} 42%,${color.dark} 75%)`;
+      target.style.boxShadow = `0 0 18px ${color.mid},0 0 45px ${color.mid}88`;
+    }
+    function renderShop() {
+      colorShop.innerHTML = '';
+      sphereColors.forEach(color => {
+        const owned = unlockedColors.includes(color.id);
+        const button = document.createElement('button');
+        button.className = 'shop-item';
+        button.innerHTML = `<span class="swatch" style="background:${color.mid};color:${color.mid}"></span><span>${color.name}</span><b>${owned ? (selectedColor === color.id ? 'Выбран' : 'Выбрать') : color.price + ' 🪙'}</b>`;
+        button.disabled = selectedColor === color.id || (!owned && coins < color.price);
+        button.addEventListener('click', () => {
+          if (owned) {
+            selectedColor = color.id;
+          } else if (coins >= color.price) {
+            coins -= color.price;
+            unlockedColors.push(color.id);
+            selectedColor = color.id;
+            localStorage.setItem('gaming-coins', String(coins));
+            coinsEl.textContent = coins;
+          } else {
+            return;
+          }
+          localStorage.setItem('gaming-sphere-color', selectedColor);
+          localStorage.setItem('gaming-unlocked-colors', JSON.stringify(unlockedColors));
+          applySphereColor();
+          renderShop();
+        });
+        colorShop.appendChild(button);
+      });
+    }
+    backgroundSelect.addEventListener('change', () => {
+      arena.classList.remove('bg-night','bg-white','bg-purple','bg-sunset');
+      arena.classList.add('bg-' + backgroundSelect.value);
+      localStorage.setItem('gaming-background', backgroundSelect.value);
+    });
+    applySphereColor();
+    renderShop();
 
     function moveTarget() {
       const pad = 32;
@@ -143,7 +239,11 @@
     target.addEventListener('click', () => {
       if (!playing) return;
       score++;
+      coins++;
       scoreEl.textContent = score;
+      coinsEl.textContent = coins;
+      localStorage.setItem('gaming-coins', String(coins));
+      renderShop();
       moveTarget();
     });
     startBtn.addEventListener('click', start);
