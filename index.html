@@ -702,7 +702,12 @@
           if(!engineStart)engineStart=Date.now();
           if(option[2]===stage.correct){
             engineLocked=true;engineScore+=10;engineStage++;
-            if(engineStage===6)engineFinish=Date.now();
+            if(engineStage===6){
+              engineFinish=Date.now();
+              const finalTime=Math.max(1,Math.ceil((engineFinish-engineStart)/1000))+engineErrors*5;
+              if(!engineBest||finalTime<engineBest){engineBest=finalTime;localStorage.setItem('gaming-engine-time-v2',String(engineBest));}
+              document.getElementById('engineBest').textContent=engineBest+' сек.';
+            }
             awardPoints(hasPerk('engineBonus')?20:10);
             button.classList.add('correct');
             engineFeedback.textContent=stage.ok+' +10 очков';
@@ -722,7 +727,7 @@
       });
     }
     engineNext.addEventListener('click',()=>{
-      if(engineStage>=6){engineStage=0;engineScore=0;engineStart=0;engineErrors=0;engineFinish=0;}
+      if(engineStage>=6 && !engineLocked){engineStage=0;engineScore=0;engineStart=0;engineErrors=0;engineFinish=0;}
       renderEngine();
     });
     document.getElementById('engineRestart').addEventListener('click',()=>{engineStage=0;engineScore=0;engineStart=0;engineErrors=0;engineFinish=0;renderEngine();});
