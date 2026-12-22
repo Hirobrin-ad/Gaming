@@ -309,7 +309,7 @@
       <p class="intro">Добро пожаловать! Здесь собраны правила и подсказки ко всем разделам сайта.</p>
       <div class="settings-group">
         <h3>🎯 Поймай сферу</h3>
-        <p class="hint">Нажми «Начать игру» и успей поймать как можно больше сфер за 30 секунд. За каждое попадание получаешь монеты и общие баллы. В магазине можно открывать новые цвета сферы и менять фон арены.</p>
+        <p class="hint">Нажми «Начать игру» и успей поймать как можно больше сфер за 30–89 секунд. За каждое попадание получаешь монеты и общие баллы. В магазине можно открывать новые цвета сферы и менять фон арены.</p>
       </div>
       <div class="settings-group">
         <h3>🖱️ Кликер</h3>
@@ -329,7 +329,7 @@
       </div>
       <div class="settings-group">
         <h3>🏆 Общие баллы и магазин</h3>
-        <p class="hint">Общие баллы начисляются за действия в играх и доступны для покупки временных улучшений. Каждое улучшение действует 60 секунд. Баланс и прогресс сохраняются в памяти браузера на этом устройстве.</p>
+        <p class="hint">Общие баллы начисляются за действия в играх и доступны для покупки временных улучшений. Временные улучшения действуют 60 секунд, дополнительное время сферы сохраняется навсегда. Баланс и прогресс сохраняются в памяти браузера на этом устройстве.</p>
       </div>
       <div class="settings-group">
         <h3>🎨 Настройки</h3>
@@ -422,6 +422,7 @@
     let pointsEarned=Number(localStorage.getItem('gaming-points-earned')||0);
     let pointsSpent=Number(localStorage.getItem('gaming-points-spent')||0);
     const PERK_DURATION_SECONDS=60;
+    let sphereDuration=Math.min(89,Math.max(30,Number(localStorage.getItem('gaming-sphere-duration'))||30));
     let perkExpirations=JSON.parse(localStorage.getItem('gaming-perk-expirations')||'{}');
     let purchasedPerks=JSON.parse(localStorage.getItem('gaming-purchased-perks')||'[]').filter(id=>(perkExpirations[id]||0)>Date.now());
     function hasPerk(id){return (perkExpirations[id]||0)>Date.now();}
@@ -429,7 +430,7 @@
     const perkItems=[
       {id:'turbo',name:'🚀 Турбо-клик',desc:'+1 дополнительный балл за каждый клик в кликере.',price:50},
       {id:'bigTarget',name:'🎯 Большая сфера',desc:'Мишень в игре «Поймай сферу» станет крупнее.',price:80},
-      {id:'extraTime',name:'⏱️ Дополнительное время',desc:'+15 секунд в каждом раунде «Поймай сферу».',price:100},
+      {id:'extraTime',name:'⏱️ Дополнительное время',desc:'Постоянное увеличение времени раунда до 89 секунд.',price:100},
       {id:'engineBonus',name:'⚙️ Мастер двигателя',desc:'За верный этап сборки двигателя начисляется вдвое больше.',price:120},
       {id:'neon',name:'💎 Неоновая мастерская',desc:'Добавляет яркое неоновое свечение в мастерской.',price:150}
     ];
@@ -451,6 +452,23 @@
         const title=document.createElement('b');title.textContent=perk.name;
         const desc=document.createElement('p');desc.textContent=perk.desc;
         const button=document.createElement('button');
+        if(perk.id==='extraTime'){
+          const extra=Math.min(15,89-sphereDuration);
+          desc.textContent='Время раунда: '+sphereDuration+' / 89 сек. Улучшение навсегда.';
+          button.textContent=extra>0?'+'+extra+' сек. · '+perk.price+' баллов':'Максимум · 89 сек.';
+          button.disabled=extra===0||sharedPoints<perk.price;
+          button.addEventListener('click',()=>{
+            if(sphereDuration>=89||sharedPoints<perk.price)return;
+            sphereDuration=Math.min(89,sphereDuration+15);
+            sharedPoints-=perk.price;pointsSpent+=perk.price;
+            localStorage.setItem('gaming-sphere-duration',String(sphereDuration));
+            localStorage.setItem('gaming-shared-points',String(sharedPoints));
+            localStorage.setItem('gaming-points-spent',String(pointsSpent));
+            if(!playing){time=sphereDuration;timeEl.textContent=time;}
+            updatePointsTable();renderPerkShop();
+          });
+          card.append(title,desc,button);shop.appendChild(card);return;
+        }
         const remaining=Math.max(0,Math.ceil(((perkExpirations[perk.id]||0)-Date.now())/1000));
         const owned=remaining>0;
         button.textContent=owned?('Активно · '+remaining+' сек.'):'Купить · '+perk.price+' баллов';
@@ -475,11 +493,11 @@
     const languageSelect=document.getElementById('languageSelect');
     const translations={
       "Пояснения":["Help & Guide","Пояснення"],"СПРАВКА":["HELP","ДОВІДКА"],"Добро пожаловать! Здесь собраны правила и подсказки ко всем разделам сайта.":["Welcome! Here are the rules and tips for every section of the site.","Ласкаво просимо! Тут зібрані правила й підказки до всіх розділів сайту."],
-      "Нажми «Начать игру» и успей поймать как можно больше сфер за 30 секунд. За каждое попадание получаешь монеты и общие баллы. В магазине можно открывать новые цвета сферы и менять фон арены.":["Press “Start game” and catch as many spheres as possible in 30 seconds. Each hit earns coins and shared points. Unlock sphere colors and change the arena background in the shop.","Натисни «Почати гру» та спіймай якомога більше сфер за 30 секунд. За кожне влучання отримуєш монети й спільні бали. У крамниці можна відкривати нові кольори сфери та змінювати тло арени."],
+      "Нажми «Начать игру» и успей поймать как можно больше сфер за 30–89 секунд. За каждое попадание получаешь монеты и общие баллы. В магазине можно открывать новые цвета сферы и менять фон арены.":["Press “Start game” and catch as many spheres as possible in 30–89 seconds. Each hit earns coins and shared points. Unlock sphere colors and change the arena background in the shop.","Натисни «Почати гру» та спіймай якомога більше сфер за 30–89 секунд. За кожне влучання отримуєш монети й спільні бали. У крамниці можна відкривати нові кольори сфери та змінювати тло арени."],
       "Нажимай на большую сферу, чтобы зарабатывать очки. Трать очки на улучшение силы клика: чем выше уровень, тем больше очков за одно нажатие.":["Tap the large sphere to earn points. Spend points to increase click power: the higher the level, the more points each tap earns.","Натискай на велику сферу, щоб заробляти бали. Витрачай бали на покращення сили кліку: що вищий рівень, то більше балів за одне натискання."],
       "На каждом этапе выбери правильную деталь из четырёх вариантов. За правильный ответ начисляется 10 очков. Пройди все шесть этапов и установи рекорд!":["Choose the correct part from four options at each stage. Each correct answer earns 10 points. Complete all six stages and set a record!","На кожному етапі обери правильну деталь із чотирьох варіантів. За правильну відповідь нараховується 10 балів. Пройди всі шість етапів і встанови рекорд!"],
       "Поддерживает сложение, вычитание, умножение, деление, проценты и смену знака. Можно нажимать кнопки на экране или использовать клавиатуру: Enter — равно, Escape и Backspace — сброс.":["Supports addition, subtraction, multiplication, division, percentages and sign changes. Use the on-screen buttons or keyboard: Enter = equals, Escape and Backspace = clear.","Підтримує додавання, віднімання, множення, ділення, відсотки та зміну знака. Можна натискати кнопки на екрані або використовувати клавіатуру: Enter — дорівнює, Escape і Backspace — скидання."],
-      "Общие баллы начисляются за действия в играх и доступны для покупки временных улучшений. Каждое улучшение действует 60 секунд. Баланс и прогресс сохраняются в памяти браузера на этом устройстве.":["Shared points are earned by playing and can be spent on temporary upgrades. Each upgrade lasts 60 seconds. Balance and progress are saved in this browser on this device.","Спільні бали нараховуються за гру та доступні для придбання тимчасових покращень. Кожне покращення діє 60 секунд. Баланс і прогрес зберігаються в браузері на цьому пристрої."],
+      "Общие баллы начисляются за действия в играх и доступны для покупки временных улучшений. Временные улучшения действуют 60 секунд, дополнительное время сферы сохраняется навсегда. Баланс и прогресс сохраняются в памяти браузера на этом устройстве.":["Shared points are earned by playing and can be spent on temporary upgrades. Temporary upgrades last 60 seconds; extra sphere time is permanent. Balance and progress are saved in this browser on this device.","Спільні бали нараховуються за гру та доступні для придбання тимчасових покращень. Тимчасові покращення діють 60 секунд, додатковий час сфери зберігається назавжди. Баланс і прогрес зберігаються в браузері на цьому пристрої."],
       "Выбирай тему, шрифт, язык сайта и фоновый эффект. Можно сбросить игровой прогресс. Изменения оформления и сохранённые результаты остаются на устройстве.":["Choose the theme, font, site language and background effect. You can reset game progress. Appearance settings and saved results stay on this device.","Обирай тему, шрифт, мову сайту та фоновий ефект. Можна скинути ігровий прогрес. Налаштування оформлення й збережені результати залишаються на пристрої."],
       "Приятной игры! 🤤":["Have fun! 🤤","Гарної гри! 🤤"],
       "Поймай сферу":["Catch the Sphere","Спіймай сферу"],"Собери двигатель":["Build an Engine","Збери двигун"],"Калькулятор":["Calculator","Калькулятор"],"Обычный калькулятор для быстрых вычислений.":["A simple calculator for quick calculations.","Звичайний калькулятор для швидких обчислень."],"Настройки":["Settings","Налаштування"],
@@ -756,7 +774,8 @@
     const startBtn = document.getElementById('start');
     const message = document.getElementById('message');
     const submessage = document.getElementById('submessage');
-    let score = 0, time = 30, timer = null, playing = false;
+    let score = 0, time = sphereDuration, timer = null, playing = false;
+    timeEl.textContent=time;
     let best = Number(localStorage.getItem('gaming-best') || 0);
     let coins = Number(localStorage.getItem('gaming-coins') || 0);
     const coinsEl = document.getElementById('coins');
@@ -841,7 +860,7 @@
     }
     function start() {
       clearInterval(timer);
-      score = 0; time = hasPerk('extraTime') ? 45 : 30; playing = true;
+      score = 0; time = sphereDuration; playing = true;
       scoreEl.textContent = score;
       timeEl.textContent = time;
       overlay.style.display = 'none';
