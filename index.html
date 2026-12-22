@@ -266,7 +266,7 @@
       <div class="engine-stats">
         <div class="stat"><small>Этап</small><strong id="engineStage">1/6</strong></div>
         <div class="stat"><small>Детали</small><strong id="engineParts">0/6</strong></div>
-        <div class="stat"><small>Рекорд</small><strong id="engineBest">—</strong></div>
+        <div class="stat"><small>Рекорд</small><strong id="engineBest">0</strong></div>
       </div>
       <div class="engine-workbench">
         <div class="engine-visual" id="engineVisual"><div class="engine-core">⚙️</div><div class="engine-caption">ТВОЙ ДВИГАТЕЛЬ</div></div>
@@ -277,7 +277,7 @@
         <p class="engine-feedback" id="engineFeedback" aria-live="polite"></p>
         <button class="primary" id="engineNext" hidden>Следующий этап</button>
       </div>
-      <div class="engine-bottom"><span class="hint">За правильный выбор — +10 очков. Ошибка: +5 секунд.</span><button class="settings-action" id="engineRestart">Начать заново</button></div>
+      <div class="engine-bottom"><span class="hint">За правильный выбор — +10 очков.</span><button class="settings-action" id="engineRestart">Начать заново</button></div>
     </section>
 
     <section class="panel game-screen" id="game-calculator">
@@ -546,7 +546,7 @@
     function applyFont(font){document.body.classList.remove('font-arial','font-georgia','font-mono');if(font!=='system')document.body.classList.add('font-'+font);fontSelect.value=font;localStorage.setItem('gaming-font',font)}
     applyTheme(localStorage.getItem('gaming-theme')||'dark');applyFont(localStorage.getItem('gaming-font')||'system');
     themeSelect.addEventListener('change',()=>applyTheme(themeSelect.value));fontSelect.addEventListener('change',()=>applyFont(fontSelect.value));
-    document.getElementById('resetScores').addEventListener('click',()=>{if(!confirm('Обнулить очки и рекорды во всех играх? Это нельзя отменить.'))return;localStorage.setItem('gaming-best','0');localStorage.setItem('gaming-clicker-score','0');localStorage.setItem('gaming-shared-points','0');localStorage.setItem('gaming-points-earned','0');localStorage.setItem('gaming-points-spent','0');sharedPoints=0;pointsEarned=0;pointsSpent=0;updatePointsTable();renderPerkShop();best=0;clickerScore=0;score=0;scoreEl.textContent='0';bestEl.textContent='0';clickerScoreEl.textContent='0';clickerBigCount.textContent='0';renderClicker();engineBest=0;localStorage.removeItem('gaming-engine-best-time');document.getElementById('engineBest').textContent='—';alert('Очки и рекорды обнулены!')});
+    document.getElementById('resetScores').addEventListener('click',()=>{if(!confirm('Обнулить очки и рекорды во всех играх? Это нельзя отменить.'))return;localStorage.setItem('gaming-best','0');localStorage.setItem('gaming-clicker-score','0');localStorage.setItem('gaming-shared-points','0');localStorage.setItem('gaming-points-earned','0');localStorage.setItem('gaming-points-spent','0');sharedPoints=0;pointsEarned=0;pointsSpent=0;updatePointsTable();renderPerkShop();best=0;clickerScore=0;score=0;scoreEl.textContent='0';bestEl.textContent='0';clickerScoreEl.textContent='0';clickerBigCount.textContent='0';renderClicker();alert('Очки и рекорды обнулены!')});
 
     const backgroundEffectSelect=document.getElementById('backgroundEffectSelect');
     let emojiTimer=null;
@@ -626,9 +626,7 @@
       {q:'Финальный штрих — что передаёт вращение вспомогательным механизмам?',hint:'Эта гибкая деталь охватывает несколько шкивов.',correct:'belt',options:[['〰️','Ремень','belt'],['🪢','Верёвка','rope'],['🧵','Нить','thread'],['📎','Скрепка','clip']],ok:'Готово! Двигатель собран.'}
     ];
     let engineStage=0, engineScore=0, engineLocked=false;
-    let engineBest=Number(localStorage.getItem('gaming-engine-best-time')||0);
-    let engineStarted=0, enginePenalty=0;
-    function shuffleEngineOptions(options){const a=[...options];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+    let engineBest=Number(localStorage.getItem('gaming-engine-best')||0);
     const engineOptions=document.getElementById('engineOptions');
     const engineQuestion=document.getElementById('engineQuestion');
     const engineHint=document.getElementById('engineHint');
@@ -639,7 +637,7 @@
     function renderEngine(){
       document.getElementById('engineStage').textContent=Math.min(engineStage+1,6)+'/6';
       document.getElementById('engineParts').textContent=engineStage+'/6';
-      document.getElementById('engineBest').textContent=engineBest?engineBest+' s':'—';
+      document.getElementById('engineBest').textContent=engineBest;
       engineProgress.style.width=(engineStage/6*100)+'%';
       engineOptions.innerHTML='';
       engineNext.hidden=true;
@@ -648,24 +646,22 @@
       if(engineStage>=6){
         engineQuestion.textContent='Двигатель собран! 🏁';
         engineHint.textContent='Ты прошёл все этапы мастерской.';
-        const elapsed=Math.max(1,Math.ceil((Date.now()-engineStarted)/1000))+enginePenalty;
-        engineFeedback.textContent='Итог: '+engineScore+' очков. '+elapsed+' s (+'+enginePenalty+' s).';
+        engineFeedback.textContent='Итог: '+engineScore+' очков. Отличная работа!';
         engineOptions.innerHTML='<div class="engine-option correct"><span>🏆</span>Сборка завершена</div>';
         engineProgress.style.width='100%';
         document.getElementById('engineStage').textContent='6/6';
         document.getElementById('engineParts').textContent='6/6';
-        if(!engineBest||elapsed<engineBest){engineBest=elapsed;localStorage.setItem('gaming-engine-best-time',String(engineBest));document.getElementById('engineBest').textContent=engineBest+' s';}
+        if(engineScore>engineBest){engineBest=engineScore;localStorage.setItem('gaming-engine-best',String(engineBest));document.getElementById('engineBest').textContent=engineBest;}
         engineNext.hidden=false;engineNext.textContent='Собрать ещё раз';return;
       }
       const stage=engineStages[engineStage];
       engineQuestion.textContent=stage.q;engineHint.textContent=stage.hint;engineFeedback.textContent='';
-      shuffleEngineOptions(stage.options).forEach(option=>{
+      stage.options.forEach(option=>{
         const button=document.createElement('button');button.className='engine-option';
         const icon=document.createElement('span');icon.textContent=option[0];
         button.append(icon,document.createTextNode(option[1]));
         button.addEventListener('click',()=>{
           if(engineLocked)return;
-          if(!engineStarted)engineStarted=Date.now();
           if(option[2]===stage.correct){
             engineLocked=true;engineScore+=10;engineStage++;
             awardPoints(hasPerk('engineBonus')?20:10);
@@ -678,19 +674,18 @@
             engineProgress.style.width=(engineStage/6*100)+'%';
             engineVisual.classList.add('built');
           }else{
-            enginePenalty+=5;
             button.classList.add('wrong');button.disabled=true;
-            engineFeedback.textContent='Не подходит. Попробуй другую деталь! +5 s';
+            engineFeedback.textContent='Не подходит. Попробуй другую деталь!';
           }
         });
         engineOptions.appendChild(button);
       });
     }
     engineNext.addEventListener('click',()=>{
-      if(engineStage>=6){engineStage=0;engineScore=0;engineStarted=0;enginePenalty=0;}
+      if(engineStage>=6){engineStage=0;engineScore=0;}
       renderEngine();
     });
-    document.getElementById('engineRestart').addEventListener('click',()=>{engineStage=0;engineScore=0;engineStarted=0;enginePenalty=0;renderEngine();});
+    document.getElementById('engineRestart').addEventListener('click',()=>{engineStage=0;engineScore=0;renderEngine();});
     renderEngine();
 
 
