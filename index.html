@@ -160,12 +160,14 @@
     /* Prevent double-tap zoom on interactive controls, preserve pinch zoom. */
     button, [role="button"], .engine-option, .clicker-button { touch-action: manipulation; }
     .clicker-button { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .year-banner{margin:0 0 16px;padding:14px 18px;border:1px solid #e8c87966;border-radius:16px;background:linear-gradient(120deg,#172e49,#234638);color:#fff3cb;text-align:center;font-weight:800;box-shadow:0 4px 20px #0002}.year-banner[hidden]{display:none}
   </style>
 </head>
 <body>
   <div id="ambientEffects" aria-hidden="true"></div>
   <main class="wrap">
     <header><div class="logo">GAME</div><button class="menu-button" id="menuButton" aria-label="Открыть меню игр" aria-expanded="false"><span></span><span></span><span></span></button></header>
+    <div class="year-banner" id="yearBanner" hidden>🎄 <span>2026 год подходит к концу!</span> ✨</div>
     <div class="menu-backdrop" id="menuBackdrop"></div>
     <nav class="side-menu" id="sideMenu" aria-label="Навигация">
       <h2>GAME MENU</h2>
@@ -494,6 +496,7 @@
 
     const languageSelect=document.getElementById('languageSelect');
     const translations={
+      "2026 год подходит к концу!":["2026 is coming to an end!","2026 рік добігає кінця!"],
       "Пояснения":["Help & Guide","Пояснення"],"СПРАВКА":["HELP","ДОВІДКА"],"Добро пожаловать! Здесь собраны правила и подсказки ко всем разделам сайта.":["Welcome! Here are the rules and tips for every section of the site.","Ласкаво просимо! Тут зібрані правила й підказки до всіх розділів сайту."],
       "Нажми «Начать игру» и успей поймать как можно больше сфер за 30–89 секунд. За каждое попадание получаешь монеты и общие баллы. В магазине можно открывать новые цвета сферы и менять фон арены.":["Press “Start game” and catch as many spheres as possible in 30–89 seconds. Each hit earns coins and shared points. Unlock sphere colors and change the arena background in the shop.","Натисни «Почати гру» та спіймай якомога більше сфер за 30–89 секунд. За кожне влучання отримуєш монети й спільні бали. У крамниці можна відкривати нові кольори сфери та змінювати тло арени."],
       "Нажимай на большую сферу, чтобы зарабатывать очки. Трать очки на улучшение силы клика: чем выше уровень, тем больше очков за одно нажатие.":["Tap the large sphere to earn points. Spend points to increase click power: the higher the level, the more points each tap earns.","Натискай на велику сферу, щоб заробляти бали. Витрачай бали на покращення сили кліку: що вищий рівень, то більше балів за одне натискання."],
@@ -919,5 +922,8 @@ for(const [x,y,z,p,i] of arr){let hue=195+75*(.5+.5*Math.sin(i*.025+t));ctx.fill
 ctx.globalCompositeOperation='source-over';}
 frame();
 })();
-</script></body>
+</script><script>
+(function(){const banner=document.getElementById("yearBanner");function refresh(){const now=new Date();banner.hidden=now.getFullYear()!==2026;}refresh();setInterval(refresh,60000);})();
+</script>
+</body>
 </html>
