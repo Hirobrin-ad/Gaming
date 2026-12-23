@@ -33,6 +33,8 @@
     #ambientEffects{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
     @keyframes rainbowFlow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
     .falling-emoji{position:absolute;top:-50px;animation:emojiFall linear forwards;user-select:none;filter:drop-shadow(0 2px 5px #0005)}
+    body.effect-christmas .falling-emoji{filter:drop-shadow(0 0 7px #bdeaff)}
+    body.effect-halloween .falling-emoji{filter:drop-shadow(0 0 7px #f90a)}
     @keyframes emojiFall{to{transform:translate3d(var(--drift),110vh,0) rotate(var(--spin));opacity:.15}}
     @media(prefers-reduced-motion:reduce){body.theme-rainbow{animation:none}.falling-emoji{display:none}}
 
@@ -196,7 +198,7 @@
       <div class="settings-group"><h3>🎨 Оформление</h3>
         <div class="setting-control"><label for="themeSelect">Тема сайта</label><select id="themeSelect"><option value="dark">Тёмная</option><option value="light">Светлая</option><option value="blue">Синяя</option><option value="green">Зелёная</option><option value="rainbow">Радужная</option></select></div>
         <div class="setting-control"><label for="fontSelect">Шрифт</label><select id="fontSelect"><option value="system">Системный</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Моноширинный</option></select></div>
-        <div class="setting-control"><label for="backgroundEffectSelect">Фоновый эффект</label><select id="backgroundEffectSelect"><option value="none">Без эффекта</option><option value="emojis">Падающие смайлики</option></select></div>
+        <div class="setting-control"><label for="backgroundEffectSelect">Фоновый эффект</label><select id="backgroundEffectSelect"><option value="none">Без эффекта</option><option value="emojis">Падающие смайлики</option><option value="christmas">Новогодний</option><option value="halloween">Хэллоуинский</option></select></div>
       </div>
     </section>
     <section class="admin-panel" id="adminPanel" aria-label="Админ-панель">
@@ -503,7 +505,7 @@
       "Поймай сферу":["Catch the Sphere","Спіймай сферу"],"Собери двигатель":["Build an Engine","Збери двигун"],"Калькулятор":["Calculator","Калькулятор"],"Обычный калькулятор для быстрых вычислений.":["A simple calculator for quick calculations.","Звичайний калькулятор для швидких обчислень."],"Настройки":["Settings","Налаштування"],
       "Настройки сайта":["Site settings","Налаштування сайту"],"Язык":["Language","Мова"],"Язык сайта":["Site language","Мова сайту"],
       "Русский":["Russian","Російська"],"Тёмная":["Dark","Темна"],"Светлая":["Light","Світла"],"Синяя":["Blue","Синя"],"Зелёная":["Green","Зелена"],"Радужная":["Rainbow","Веселкова"],
-      "Шрифт":["Font","Шрифт"],"Системный":["System","Системний"],"Моноширинный":["Monospace","Моноширинний"],"Фоновый эффект":["Background effect","Фоновий ефект"],"Без эффекта":["None","Без ефекту"],"Падающие смайлики":["Falling emojis","Падаючі смайлики"],
+      "Шрифт":["Font","Шрифт"],"Системный":["System","Системний"],"Моноширинный":["Monospace","Моноширинний"],"Фоновый эффект":["Background effect","Фоновий ефект"],"Без эффекта":["None","Без ефекту"],"Падающие смайлики":["Falling emojis","Падаючі смайлики"],"Новогодний":["Christmas","Новорічний"],"Хэллоуинский":["Halloween","Гелловінський"],
       "🎮 Игровой прогресс":["🎮 Game progress","🎮 Ігровий прогрес"],"Сбросить очки и рекорды. Монеты и покупки останутся.":["Reset scores and records. Coins and purchases will remain.","Скинути очки та рекорди. Монети й покупки залишаться."],"Обнулить все очки":["Reset all scores","Обнулити всі очки"],
       "🏆 Общие баллы":["🏆 Shared points","🏆 Спільні бали"],"Всего заработано":["Total earned","Усього зароблено"],"Доступно сейчас":["Available now","Доступно зараз"],"Потрачено в магазине":["Spent in shop","Витрачено в крамниці"],"Баллы начисляются во всех трёх играх и сохраняются на этом устройстве.":["Points are earned in all three games and saved on this device.","Бали нараховуються в усіх трьох іграх і зберігаються на цьому пристрої."],
       "🛒 Магазин улучшений":["🛒 Upgrade shop","🛒 Крамниця покращень"],"Пять бонусов за игровые баллы — никаких реальных платежей.":["Five bonuses for game points — no real payments.","П'ять бонусів за ігрові бали — жодних реальних платежів."],
@@ -571,10 +573,11 @@
 
     const backgroundEffectSelect=document.getElementById('backgroundEffectSelect');
     let emojiTimer=null;
+    const seasonalParticles={emojis:["😀","🤤","✨","🌈","💀","😎","⭐","🎮"],christmas:["❄️","❄️","❄️","🎄","🎁","⛄","⭐"],halloween:["🎃","👻","🦇","🍂","🕸️","🌙"]};
     function spawnFallingEmoji(){
-      if(document.body.classList.contains('effect-emojis') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      if(Object.prototype.hasOwnProperty.call(seasonalParticles,backgroundEffectSelect.value) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
         const emoji=document.createElement('span');emoji.className='falling-emoji';
-        emoji.textContent=['😀','🤤','✨','🌈','💀','😎','⭐','🎮'][Math.floor(Math.random()*8)];
+        const particles=seasonalParticles[backgroundEffectSelect.value];emoji.textContent=particles[Math.floor(Math.random()*particles.length)];
         emoji.style.left=Math.random()*100+'vw';emoji.style.fontSize=(18+Math.random()*22)+'px';
         emoji.style.animationDuration=(5+Math.random()*6)+'s';
         emoji.style.setProperty('--drift',(Math.random()*160-80)+'px');
@@ -584,12 +587,14 @@
       }
     }
     function applyBackgroundEffect(effect){
-      document.body.classList.remove('effect-emojis');
+      if(!Object.prototype.hasOwnProperty.call(seasonalParticles,effect))effect='none';
+      document.body.classList.remove('effect-emojis','effect-christmas','effect-halloween');
+      document.getElementById('ambientEffects').replaceChildren();
       if(effect!=='none')document.body.classList.add('effect-'+effect);
       backgroundEffectSelect.value=effect;
       localStorage.setItem('gaming-background-effect',effect);
       if(emojiTimer){clearInterval(emojiTimer);emojiTimer=null}
-      if(effect==='emojis')emojiTimer=setInterval(spawnFallingEmoji,650);
+      if(effect!=='none'){spawnFallingEmoji();emojiTimer=setInterval(spawnFallingEmoji,effect==='christmas'?350:650);}
     }
     const savedEffect=localStorage.getItem('gaming-background-effect')||'none';
     applyBackgroundEffect(savedEffect==='rainbow'?'none':savedEffect);
