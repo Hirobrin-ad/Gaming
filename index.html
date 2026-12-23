@@ -496,6 +496,7 @@
 
     const languageSelect=document.getElementById('languageSelect');
     const translations={
+      "С Новым 2027 годом!":["Happy New Year 2027!","З Новим 2027 роком!"],
       "2026 год подходит к концу!":["2026 is coming to an end!","2026 рік добігає кінця!"],
       "Пояснения":["Help & Guide","Пояснення"],"СПРАВКА":["HELP","ДОВІДКА"],"Добро пожаловать! Здесь собраны правила и подсказки ко всем разделам сайта.":["Welcome! Here are the rules and tips for every section of the site.","Ласкаво просимо! Тут зібрані правила й підказки до всіх розділів сайту."],
       "Нажми «Начать игру» и успей поймать как можно больше сфер за 30–89 секунд. За каждое попадание получаешь монеты и общие баллы. В магазине можно открывать новые цвета сферы и менять фон арены.":["Press “Start game” and catch as many spheres as possible in 30–89 seconds. Each hit earns coins and shared points. Unlock sphere colors and change the arena background in the shop.","Натисни «Почати гру» та спіймай якомога більше сфер за 30–89 секунд. За кожне влучання отримуєш монети й спільні бали. У крамниці можна відкривати нові кольори сфери та змінювати тло арени."],
@@ -923,7 +924,7 @@ ctx.globalCompositeOperation='source-over';}
 frame();
 })();
 </script><script>
-(function(){const banner=document.getElementById("yearBanner");function refresh(){const now=new Date();banner.hidden=now.getFullYear()!==2026;}refresh();setInterval(refresh,60000);})();
+(function(){const banner=document.getElementById("yearBanner");let lastYear;function refresh(){const year=new Date().getFullYear();banner.hidden=year!==2026&&year!==2027;if(year!==lastYear){lastYear=year;banner.querySelector("span").textContent=year===2027?"С Новым 2027 годом!":"2026 год подходит к концу!";}}refresh();setInterval(refresh,1000);})();
 </script>
 </body>
 </html>
