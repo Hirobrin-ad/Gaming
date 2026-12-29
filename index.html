@@ -165,9 +165,18 @@
     .holiday-garland i{display:block;width:8px;height:13px;border-radius:45%;background:var(--bulb);box-shadow:0 0 9px var(--bulb);animation:holidayGlow 2.4s ease-in-out infinite alternate;animation-delay:var(--delay);flex-shrink:0}
     @keyframes holidayGlow{from{opacity:.55}to{opacity:1;box-shadow:0 0 14px var(--bulb)}}
     @media(prefers-reduced-motion:reduce){.holiday-garland i{animation:none}}
+    .new-year-countdown{position:fixed;right:12px;top:28px;z-index:18;padding:8px 12px;border:1px solid #d6bd7970;border-radius:12px;background:#102b24ed;color:#fff4d5;box-shadow:0 4px 18px #0004;pointer-events:none;text-align:right;font-size:11px}
+    .new-year-countdown strong{display:block;font-size:14px;font-variant-numeric:tabular-nums;letter-spacing:.03em;margin-top:3px}
+    .logo::after{content:" ❄";color:#91dce8;letter-spacing:0}
+    body:not(.theme-light):not(.theme-rainbow) .panel{border-color:#86c9ae40}
+    .winter-dust{position:fixed;inset:0;pointer-events:none;z-index:-1;background-image:radial-gradient(circle,#d8f4ff99 1px,transparent 1.6px),radial-gradient(circle,#d8f4ff55 1px,transparent 1.8px);background-size:83px 97px,137px 151px;background-position:12px 19px,41px 57px;opacity:.38}
+    @media(max-width:1050px){body{padding-top:90px}}
+    @media(max-width:480px){.new-year-countdown{right:8px;top:26px;padding:6px 9px}.new-year-countdown strong{font-size:12px}}
 </style>
 </head>
 <body>
+<div class="winter-dust" aria-hidden="true"></div>
+<aside class="new-year-countdown" id="newYearCountdown"><span id="newYearLabel">🎄 До Нового года 2027</span><strong id="newYearTime">--</strong></aside>
 <div class="holiday-garland" aria-hidden="true"><i style="--bulb:#ff5353;--delay:0s"></i><i style="--bulb:#ffd65a;--delay:-0.32s"></i><i style="--bulb:#59e58c;--delay:-0.64s"></i><i style="--bulb:#63b8ff;--delay:-0.96s"></i><i style="--bulb:#e994ff;--delay:-1.28s"></i><i style="--bulb:#ff5353;--delay:-1.6s"></i><i style="--bulb:#ffd65a;--delay:-1.92s"></i><i style="--bulb:#59e58c;--delay:0s"></i><i style="--bulb:#63b8ff;--delay:-0.32s"></i><i style="--bulb:#e994ff;--delay:-0.64s"></i><i style="--bulb:#ff5353;--delay:-0.96s"></i><i style="--bulb:#ffd65a;--delay:-1.28s"></i><i style="--bulb:#59e58c;--delay:-1.6s"></i><i style="--bulb:#63b8ff;--delay:-1.92s"></i><i style="--bulb:#e994ff;--delay:0s"></i><i style="--bulb:#ff5353;--delay:-0.32s"></i><i style="--bulb:#ffd65a;--delay:-0.64s"></i><i style="--bulb:#59e58c;--delay:-0.96s"></i><i style="--bulb:#63b8ff;--delay:-1.28s"></i><i style="--bulb:#e994ff;--delay:-1.6s"></i><i style="--bulb:#ff5353;--delay:-1.92s"></i><i style="--bulb:#ffd65a;--delay:0s"></i><i style="--bulb:#59e58c;--delay:-0.32s"></i><i style="--bulb:#63b8ff;--delay:-0.64s"></i><i style="--bulb:#e994ff;--delay:-0.96s"></i><i style="--bulb:#ff5353;--delay:-1.28s"></i><i style="--bulb:#ffd65a;--delay:-1.6s"></i><i style="--bulb:#59e58c;--delay:-1.92s"></i><i style="--bulb:#63b8ff;--delay:0s"></i><i style="--bulb:#e994ff;--delay:-0.32s"></i><i style="--bulb:#ff5353;--delay:-0.64s"></i><i style="--bulb:#ffd65a;--delay:-0.96s"></i></div>
   <div id="ambientEffects" aria-hidden="true"></div>
   <main class="wrap">
@@ -990,6 +999,24 @@ fileInput.addEventListener('change',async()=>{
  location.reload();
  }catch(e){alert('Не удалось восстановить сохранения. Проверь файл GAME-save.json.');}
 });
+})();
+</script>
+<script>
+(function(){
+  const target = new Date(2027,0,1,0,0,0).getTime();
+  const label = document.getElementById('newYearLabel');
+  const display = document.getElementById('newYearTime');
+  function tick(){
+    const lang = document.documentElement.lang;
+    const en = lang === 'en', uk = lang === 'uk' || lang === 'ua';
+    const remaining = Math.max(0, Math.ceil((target-Date.now())/1000));
+    label.textContent = en ? '🎄 Until New Year 2027' : uk ? '🎄 До Нового року 2027' : '🎄 До Нового года 2027';
+    if (!remaining) {display.textContent = en ? 'Happy New Year!' : uk ? 'З Новим роком!' : 'С Новым годом!'; return;}
+    const d=Math.floor(remaining/86400), h=Math.floor(remaining/3600)%24, m=Math.floor(remaining/60)%60, sec=remaining%60;
+    const pad=n=>String(n).padStart(2,'0');
+    display.textContent=d+(en?'d ':uk?'д ': 'д ')+pad(h)+':'+pad(m)+':'+pad(sec);
+  }
+  tick(); setInterval(tick,1000);
 })();
 </script>
 </body>
