@@ -216,6 +216,9 @@
         <button id="adminAdd">➕ Начислить баллы</button>
         <button id="adminSubtract">➖ Снять баллы</button>
         <button id="adminResetBalance">🧹 Обнулить баланс</button>
+        <button id="adminRandom">🎲 Случайные баллы</button>
+        <button id="adminSetBalance">💰 Установить баланс</button>
+        <button id="adminResetStats">📊 Сбросить статистику</button>
         <button id="adminCloseButton">Закрыть панель</button>
       </div>
     </section>
@@ -370,8 +373,8 @@
       document.getElementById('adminEarned').textContent = Number(localStorage.getItem('gaming-points-earned') || 0).toLocaleString('ru-RU');
       document.getElementById('adminSpent').textContent = Number(localStorage.getItem('gaming-points-spent') || 0).toLocaleString('ru-RU');
     }
-    function changeAdminPoints(direction) {
-      const amount = Number(prompt(direction > 0 ? 'Сколько баллов начислить?' : 'Сколько баллов снять?'));
+    function changeAdminPoints(direction, preset) {
+      const amount = preset ?? Number(prompt(direction > 0 ? 'Сколько баллов начислить?' : 'Сколько баллов снять?'));
       if (!Number.isSafeInteger(amount) || amount <= 0) return;
       let balance = Number(localStorage.getItem('gaming-shared-points') || 0);
       let earned = Number(localStorage.getItem('gaming-points-earned') || 0);
@@ -391,6 +394,26 @@
       refreshAdminPanel();
     }
     document.getElementById('adminResetBalance').addEventListener('click',()=>{if(!confirm('Обнулить только доступный баланс? Статистика останется.'))return;sharedPoints=0;localStorage.setItem('gaming-shared-points','0');updatePointsTable();renderPerkShop();refreshAdminPanel();});
+    document.getElementById('adminRandom').addEventListener('click', () => {
+      const amount = 100 + Math.floor(Math.random() * 9901);
+      changeAdminPoints(1, amount);
+    });
+    document.getElementById('adminSetBalance').addEventListener('click', () => {
+      const input = prompt('Введите новый баланс:', String(sharedPoints));
+      if (input === null || !input.trim()) return;
+      const amount = Number(input);
+      if (!Number.isSafeInteger(amount) || amount < 0) return alert('Введите целое неотрицательное число.');
+      sharedPoints = amount;
+      localStorage.setItem('gaming-shared-points', String(amount));
+      updatePointsTable(); renderPerkShop(); refreshAdminPanel();
+    });
+    document.getElementById('adminResetStats').addEventListener('click', () => {
+      if (!confirm('Сбросить статистику, сохранив баланс?')) return;
+      pointsEarned = 0; pointsSpent = 0;
+      localStorage.setItem('gaming-points-earned', '0');
+      localStorage.setItem('gaming-points-spent', '0');
+      updatePointsTable(); refreshAdminPanel();
+    });
     document.getElementById('adminAdd').addEventListener('click', () => changeAdminPoints(1));
     document.getElementById('adminSubtract').addEventListener('click', () => changeAdminPoints(-1));
     document.getElementById('closeAdmin').addEventListener('click', () => adminPanel.classList.remove('open'));
@@ -519,7 +542,7 @@
       "🏆 Общие баллы":["🏆 Shared points","🏆 Спільні бали"],"Всего заработано":["Total earned","Усього зароблено"],"Доступно сейчас":["Available now","Доступно зараз"],"Потрачено в магазине":["Spent in shop","Витрачено в крамниці"],"Баллы начисляются во всех трёх играх и сохраняются на этом устройстве.":["Points are earned in all three games and saved on this device.","Бали нараховуються в усіх трьох іграх і зберігаються на цьому пристрої."],
       "🛒 Магазин улучшений":["🛒 Upgrade shop","🛒 Крамниця покращень"],"Пять бонусов за игровые баллы — никаких реальных платежей.":["Five bonuses for game points — no real payments.","П'ять бонусів за ігрові бали — жодних реальних платежів."],
       "🎨 Оформление":["🎨 Appearance","🎨 Оформлення"],"Тема сайта":["Site theme","Тема сайту"],"Шрифт":["Font","Шрифт"],
-      "🔐 Админ-панель":["🔐 Admin panel","🔐 Панель адміністратора"],"Управление игровыми баллами на этом устройстве.":["Manage game points on this device.","Керування ігровими балами на цьому пристрої."],"Баланс":["Balance","Баланс"],"Потрачено":["Spent","Витрачено"],"➕ Начислить баллы":["➕ Add points","➕ Додати бали"],"➖ Снять баллы":["➖ Remove points","➖ Зняти бали"],"🧹 Обнулить баланс":["🧹 Reset balance","🧹 Обнулити баланс"],"Закрыть панель":["Close panel","Закрити панель"],
+      "🔐 Админ-панель":["🔐 Admin panel","🔐 Панель адміністратора"],"Управление игровыми баллами на этом устройстве.":["Manage game points on this device.","Керування ігровими балами на цьому пристрої."],"Баланс":["Balance","Баланс"],"Потрачено":["Spent","Витрачено"],"➕ Начислить баллы":["➕ Add points","➕ Додати бали"],"➖ Снять баллы":["➖ Remove points","➖ Зняти бали"],"🧹 Обнулить баланс":["🧹 Reset balance","🧹 Обнулити баланс"],"Закрыть панель":["Close panel","Закрити панель"],"🎲 Случайные баллы":["🎲 Random points","🎲 Випадкові бали"],"💰 Установить баланс":["💰 Set balance","💰 Встановити баланс"],"📊 Сбросить статистику":["📊 Reset statistics","📊 Скинути статистику"],
       "Очки":["Score","Очки"],"Время":["Time","Час"],"Рекорд":["Best","Рекорд"],"Готов начать?":["Ready to start?","Готовий почати?"],"Жми кнопку ниже — и погнали.":["Press the button below and let's go.","Тисни кнопку нижче — і вперед."],"Начать игру":["Start game","Почати гру"],"Играть снова":["Play again","Грати знову"],"Заново":["Restart","Заново"],"Подсказка: игра работает и на телефоне.":["Tip: the game works on phones too.","Підказка: гра працює і на телефоні."],
       "🛍️ Магазинчик":["🛍️ Mini shop","🛍️ Крамничка"],"Фон арены:":["Arena background:","Тло арени:"],"Ночной город":["Night city","Нічне місто"],"Белый":["White","Білий"],"Фиолетовый":["Purple","Фіолетовий"],"Закат":["Sunset","Захід сонця"],"Монеты:":["Coins:","Монети:"],"Лови сферы — получай монеты. Купленные цвета сохраняются на устройстве.":["Catch spheres to earn coins. Purchased colors are saved on this device.","Лови сфери — отримуй монети. Придбані кольори зберігаються на пристрої."],
       "КЛИКЕР":["CLICKER","КЛІКЕР"],"Нажимай на сферу, собирай очки и улучшай силу клика.":["Tap the sphere, collect points and upgrade your click power.","Натискай на сферу, збирай очки та покращуй силу кліку."],"За клик":["Per click","За клік"],"Уровень":["Level","Рівень"],"ЖМИ!":["TAP!","ТИЦЯЙ!"],"Улучшить клик · 25 очков":["Upgrade click · 25 points","Покращити клік · 25 балів"],"Каждое нажатие приносит очки.":["Every tap earns points.","Кожне натискання приносить бали."],
