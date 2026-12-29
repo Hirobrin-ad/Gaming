@@ -669,8 +669,10 @@
       if(emojiTimer){clearInterval(emojiTimer);emojiTimer=null}
       if(effect!=='none'){spawnFallingEmoji();emojiTimer=setInterval(spawnFallingEmoji,effect==='christmas'?350:650);}
     }
-    const savedEffect=localStorage.getItem('gaming-background-effect')||'none';
+    const holidayDefaultApplied=localStorage.getItem('gaming-christmas-2026-default')==='1';
+    const savedEffect=holidayDefaultApplied?(localStorage.getItem('gaming-background-effect')||'christmas'):'christmas';
     applyBackgroundEffect(savedEffect==='rainbow'?'none':savedEffect);
+    localStorage.setItem('gaming-christmas-2026-default','1');
     backgroundEffectSelect.addEventListener('change',()=>applyBackgroundEffect(backgroundEffectSelect.value));
 
     closeSettings.addEventListener('click', () => {
