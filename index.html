@@ -227,6 +227,7 @@
         <div class="setting-control"><label for="fontSelect">Шрифт</label><select id="fontSelect"><option value="system">Системный</option><option value="arial">Arial</option><option value="georgia">Georgia</option><option value="mono">Моноширинный</option></select></div>
         <div class="setting-control"><label for="backgroundEffectSelect">Фоновый эффект</label><select id="backgroundEffectSelect"><option value="none">Без эффекта</option><option value="emojis">Падающие смайлики</option><option value="christmas">Новогодний</option><option value="halloween">Хэллоуинский</option></select></div>
       </div>
+      <div class="settings-group" style="border:1px solid #d5a74d88;background:#d5a74d12;text-align:center;padding:18px;margin-top:24px"><h3 style="color:#b98b32;margin:0">👑 VIP <span id="vipComingSoon">в разработке</span></h3></div>
     </section>
     <section class="admin-panel" id="adminPanel" aria-label="Админ-панель">
       <div class="settings-heading"><h2>🔐 Админ-панель</h2><button class="close-settings" id="closeAdmin" aria-label="Закрыть админ-панель">×</button></div>
@@ -1100,5 +1101,5 @@ function draw(){g.fillStyle='#386a45';g.fillRect(0,0,360,440);g.fillStyle='#3339
 stats.textContent='🏁 '+Math.floor(dist)+' '+tr('м','m','м')+' · 🪙 '+coins+' · 🏆 '+Math.max(best,Math.floor(dist))+' '+tr('м','m','м');start.textContent=running?tr('Стоп','Stop','Стоп'):tr('Старт','Start','Старт');start.disabled=false;document.getElementById('raceGarageTitle').textContent=tr('Гараж','Garage','Гараж');document.getElementById('raceHelp').textContent=tr('Объезжай машины, собирай монеты (+5 баллов). Стрелки или A/D, на телефоне — кнопки.','Avoid cars, collect coins (+5 points). Arrows or A/D, touch buttons on mobile.','Об’їжджай машини, збирай монети (+5 балів). Стрілки або A/D, на телефоні — кнопки.');renderGarage();}
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(active()){if(running)step(dt);draw();}requestAnimationFrame(frame);}requestAnimationFrame(frame);
 })();
-</script></body>
+</script><script>(()=>{const el=document.getElementById("vipComingSoon");const update=()=>{el.textContent=({en:"in development",uk:"у розробці"})[document.documentElement.lang]||"в разработке";};update();new MutationObserver(update).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});})();</script></body>
 </html>
