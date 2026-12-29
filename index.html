@@ -174,6 +174,7 @@
     @media(max-width:480px){.new-year-countdown{right:8px;top:26px;padding:6px 9px}.new-year-countdown strong{font-size:12px}}
 .parkour-controls{display:flex;gap:8px;margin-top:12px}.parkour-controls button{flex:1;min-height:48px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:1px solid #ffffff44;border-radius:10px;background:#284968;color:white;font-size:23px;font-weight:bold}
 .logo{display:inline-flex;align-items:center;gap:8px;cursor:pointer;flex-shrink:0;letter-spacing:0}.logo svg{flex-shrink:0}.game-wordmark{font-size:22px;font-weight:900;letter-spacing:.1em;background:linear-gradient(100deg,#42c6ff,#a77aff);-webkit-background-clip:text;background-clip:text;color:transparent}.logo::after{font-size:14px}
+.game-coming-soon{min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}.coming-icon{font-size:52px;animation:coming-float 2.4s ease-in-out infinite}.coming-title{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(20px,5vw,32px);font-weight:900;color:#9b8cff}.coming-dots{display:inline-flex;gap:5px}.coming-dots i{width:7px;height:7px;background:currentColor;border-radius:50%;animation:coming-pulse 1.2s ease-in-out infinite}.coming-dots i:nth-child(2){animation-delay:.2s}.coming-dots i:nth-child(3){animation-delay:.4s}@keyframes coming-pulse{0%,100%{opacity:.3;transform:scale(.75)}50%{opacity:1;transform:scale(1.25)}}@keyframes coming-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}@media(prefers-reduced-motion:reduce){.coming-icon,.coming-dots i{animation:none}}
 </style>
 </head>
 <body>
@@ -191,6 +192,8 @@
       <button data-screen="clicker">🖱️ <span>Кликер</span></button>
       <button data-screen="engine">⚙️ <span>Собери двигатель</span></button>
       <button data-screen="parkour">🏃 <span>Паркур</span></button>
+      <button data-screen="racing">🚗 <span>Автогонки</span></button>
+      <button data-screen="aviation">✈️ <span>Авиация</span></button>
       <button data-screen="calculator">🧮 <span>Калькулятор</span></button>
       <button data-screen="space">🌌 <span>3D Lab</span></button>
       <button data-screen="help">📖 <span>Пояснения</span></button>
@@ -313,6 +316,8 @@
 <canvas id="parkourCanvas" width="640" height="320" aria-label="Паркур" style="width:100%;display:block;border-radius:12px;background:#a6d9ff"></canvas>
 <div class="parkour-controls"><button id="pkLeft" aria-label="Влево">◀</button><button id="pkRight" aria-label="Вправо">▶</button><button id="pkJump" aria-label="Прыжок">⬆</button><button id="pkRestart" aria-label="Начать заново">↻</button></div>
 <p id="pkStatus" class="hint"></p></section>
+<section class="panel game-screen" id="game-racing"><h1>🚗 <span>Автогонки</span></h1><div class="game-coming-soon"><div class="coming-icon" aria-hidden="true">🚗</div><div class="coming-title"><span>В разработке</span><span class="coming-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div></section>
+<section class="panel game-screen" id="game-aviation"><h1>✈️ <span>Авиация</span></h1><div class="game-coming-soon"><div class="coming-icon" aria-hidden="true">✈️</div><div class="coming-title"><span>В разработке</span><span class="coming-dots" aria-hidden="true"><i></i><i></i><i></i></span></div></div></section>
 <section class="panel game-screen" id="game-calculator">
       <h1>КАЛЬКУЛЯТОР <span>ONLINE.</span></h1>
       <p class="intro">Обычный калькулятор для быстрых вычислений.</p>
@@ -542,7 +547,7 @@
 
     const languageSelect=document.getElementById('languageSelect');
     const translations={
-"Паркур":["Parkour","Паркур"],"🏃 Паркур":["🏃 Parkour","🏃 Паркур"],"Перепрыгивай через пропасти, собирай монеты и доберись до флага. Управление: стрелки или A/D, пробел для прыжка; на телефоне — кнопки. За монету 5 баллов, за финиш 50 баллов.":["Jump across gaps, collect coins and reach the flag. Use arrows or A/D, space to jump; on phones use the buttons. Earn 5 points per coin and 50 for finishing.","Перестрибуй через провалля, збирай монети та дістанься прапора. Керування: стрілки або A/D, пробіл для стрибка; на телефоні — кнопки. За монету 5 балів, за фініш 50 балів."],
+"Автогонки":["Racing","Автоперегони"],"Авиация":["Aviation","Авіація"],"В разработке":["In development","У розробці"],"Паркур":["Parkour","Паркур"],"🏃 Паркур":["🏃 Parkour","🏃 Паркур"],"Перепрыгивай через пропасти, собирай монеты и доберись до флага. Управление: стрелки или A/D, пробел для прыжка; на телефоне — кнопки. За монету 5 баллов, за финиш 50 баллов.":["Jump across gaps, collect coins and reach the flag. Use arrows or A/D, space to jump; on phones use the buttons. Earn 5 points per coin and 50 for finishing.","Перестрибуй через провалля, збирай монети та дістанься прапора. Керування: стрілки або A/D, пробіл для стрибка; на телефоні — кнопки. За монету 5 балів, за фініш 50 балів."],
       "💾 Резервные копии":["💾 Backups","💾 Резервні копії"],
       "Сохрани прогресс в файл для переноса на другой домен или устройство.":["Save progress to a file to move to another domain or device.","Збережи прогрес у файл для перенесення на інший домен або пристрій."],
       "Скачать сохранения":["Download save","Завантажити збереження"],
