@@ -1,5 +1,5 @@
-const CACHE='game-v2.0';
-const ASSETS=['./','./index.html','./styles.css?v=2.0','./navigation.js?v=2.0','./core.js?v=2.0','./clicker.js?v=2.0','./engine.js?v=2.0','./calculator.js?v=2.0','./sphere.js?v=2.0','./nebula.js?v=2.0','./saves.js?v=2.0','./season.js?v=2.0','./parkour.js?v=2.0','./racing.js?v=2.0','./app.js?v=2.0','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='game-v2.0-icons';
+const ASSETS=['./','./index.html','./styles.css?v=2.0.1','./game-icons.svg?v=2.0.1','./navigation.js?v=2.0','./core.js?v=2.0','./clicker.js?v=2.0','./engine.js?v=2.0','./calculator.js?v=2.0','./sphere.js?v=2.0','./nebula.js?v=2.0','./saves.js?v=2.0','./season.js?v=2.0','./parkour.js?v=2.0','./racing.js?v=2.0','./app.js?v=2.0','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('game-v')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
@@ -7,3 +7,4 @@ self.addEventListener('fetch',event=>{
   if(req.mode==='navigate'){event.respondWith(fetch(req).then(response=>{if(response.ok){const clone=response.clone();caches.open(CACHE).then(c=>c.put('./index.html',clone));}return response;}).catch(()=>caches.match('./index.html')));return;}
   event.respondWith(caches.match(req).then(found=>found||fetch(req)));
 });
+

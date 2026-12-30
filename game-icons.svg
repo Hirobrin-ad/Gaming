@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="sphere-fill" cx="32%" cy="26%" r="78%"><stop stop-color="#e4fffa"/><stop offset=".29" stop-color="#68e4d7"/><stop offset="1" stop-color="#388bcf"/></radialGradient>
+    <linearGradient id="cool-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c6d3ff"/><stop offset="1" stop-color="#8274ec"/></linearGradient>
+    <linearGradient id="warm-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe3ad"/><stop offset="1" stop-color="#ec9777"/></linearGradient>
+    <linearGradient id="mint-fill" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a2f5c7"/><stop offset="1" stop-color="#3faeb5"/></linearGradient>
+  </defs>
+  <symbol id="sphere" viewBox="0 0 64 64">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="32" cy="32" r="23" stroke="#5bdacf" stroke-opacity=".36" stroke-width="2" stroke-dasharray="3 6"/>
+      <path d="M32 5v8M32 51v8M5 32h8M51 32h8" stroke="#a0f4e3" stroke-width="3"/>
+      <circle cx="32" cy="32" r="16" fill="url(#sphere-fill)" stroke="#83f4df" stroke-width="2.5"/>
+      <path d="M22 29c1-5 5-8 9-9" stroke="#fff" stroke-opacity=".78" stroke-width="2.6"/>
+    </g>
+  </symbol>
+  <symbol id="clicker" viewBox="0 0 64 64">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M32 15c-10 0-17 8-17 18v12c0 11 8 16 17 16s17-5 17-16V33c0-10-7-18-17-18Z" fill="#8076de" fill-opacity=".27" stroke="#c6b8ff" stroke-width="2.5"/>
+      <path d="M32 15v20M15 35h34" stroke="#c6b8ff" stroke-width="2.5"/>
+      <rect x="28.5" y="20" width="7" height="10" rx="3.5" fill="url(#cool-fill)" stroke="#d7ceff" stroke-width="1.7"/>
+      <path d="M32 3v6M13 8l5 6M51 8l-5 6M7 23l7 2M57 23l-7 2" fill="none" stroke="#a696ff" stroke-width="2.6"/>
+      <path d="M22 41v5c0 5 3 8 7 9" fill="none" stroke="#e1dbff" stroke-opacity=".4" stroke-width="2"/>
+    </g>
+  </symbol>
+  <symbol id="engine" viewBox="0 0 64 64">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+      <path d="M20 13h24M32 13v8M8 26v20M8 36h7M53 30h5v19h-5" stroke="#f7cb94"/>
+      <path d="M15 21h29l8 9v20H29l-7-7h-7z" fill="#eeab78" fill-opacity=".24" stroke="#f7cb94"/>
+      <path d="M20 21v-6h20v6M18 45v7h6M50 50v5H33" stroke="#f7cb94"/>
+      <path d="M23 27h5v10h-5zM33 27h5v10h-5zM43 32h4v10h-4z" fill="url(#warm-fill)" stroke="#ffe0af" stroke-width="1.4"/>
+      <path d="M30 43h10" stroke="#fce0bd"/>
+    </g>
+  </symbol>
+  <symbol id="parkour" viewBox="0 0 64 64">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 53h18v7H5zM44 38h15v22H44z" fill="#6bdeaf" fill-opacity=".23" stroke="#7fe8ba" stroke-width="2.3"/>
+      <path d="M22 47l8-8-4-10 10-9 10 5 9-5M26 29l-11 5-6-4M30 39l12 5 6-7" fill="none" stroke="#a9f3c9" stroke-width="4"/>
+      <circle cx="39" cy="13" r="5" fill="url(#mint-fill)" stroke="#c2f9de" stroke-width="2"/>
+      <path d="M7 20h8M4 13h10M17 7h6" fill="none" stroke="#79dca9" stroke-opacity=".6" stroke-width="2"/>
+    </g>
+  </symbol>
+  <symbol id="racing" viewBox="0 0 64 64">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 52h40M23 57h18M8 17l-2 6M56 17l2 6" fill="none" stroke="#efa185" stroke-opacity=".75" stroke-width="2.2"/>
+      <path d="M15 29l5-12h24l5 12 6 6v14H9V35z" fill="#ef9a78" fill-opacity=".21" stroke="#ffc29d" stroke-width="2.6"/>
+      <path d="M21 20h22l4 10H17z" fill="#d5e5ff" fill-opacity=".25" stroke="#ffd6bd" stroke-width="2"/>
+      <path d="M11 49v6h8v-6M45 49v6h8v-6" stroke="#ffc29d" fill="#a16f72" stroke-width="2"/>
+      <rect x="13" y="36" width="10" height="5" rx="2" fill="#fff0c8"/><rect x="41" y="36" width="10" height="5" rx="2" fill="#fff0c8"/>
+      <path d="M26 43h12M16 31l-6-3M48 31l6-3" fill="none" stroke="#ffc29d" stroke-width="2.3"/>
+    </g>
+  </symbol>
+  <symbol id="aviation" viewBox="0 0 64 64">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 49 24 37M5 43l9-9M22 55l8-8" fill="none" stroke="#7abcf0" stroke-opacity=".65" stroke-width="2.6"/>
+      <path d="M51 9c5-3 8 0 5 5L43 28l4 18-5 5-9-13-10 9 1 7-5 4-5-10-10-5 4-5 7 1 9-10-13-9 5-5 18 4Z" fill="#80adf3" fill-opacity=".30" stroke="#a8d7ff" stroke-width="2.5"/>
+      <path d="m43 17 5 5M24 39l4 4" fill="none" stroke="#dcefff" stroke-width="2"/>
+    </g>
+  </symbol>
+  <symbol id="cosmos" viewBox="0 0 64 64">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M24 28c-9 4-12 11-11 18l11-6M40 28c9 4 12 11 11 18l-11-6" fill="#a99cf4" fill-opacity=".25" stroke="#baacff" stroke-width="2.5"/>
+      <path d="M32 5c10 9 13 19 11 30l-5 10H26l-5-10c-2-11 1-21 11-30Z" fill="#a99cf4" fill-opacity=".3" stroke="#d3c7ff" stroke-width="2.5"/>
+      <circle cx="32" cy="24" r="6" fill="url(#cool-fill)" stroke="#e4dcff" stroke-width="2"/>
+      <path d="M26 45h12M28 50l4 9 4-9M21 51l-2 5M43 51l2 5" fill="none" stroke="#f6ac91" stroke-width="2.6"/>
+      <path d="M12 12v8M8 16h8M51 11v6M48 14h6" fill="none" stroke="#b6c8ff" stroke-width="2.1"/>
+    </g>
+  </symbol>
+  <symbol id="metro" viewBox="0 0 64 64">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 52l-7 8M46 52l7 8M18 57h28" fill="none" stroke="#b0baf8" stroke-width="2.6"/>
+      <rect x="12" y="7" width="40" height="45" rx="11" fill="#879cf1" fill-opacity=".22" stroke="#a7c7ff" stroke-width="2.5"/>
+      <rect x="18" y="16" width="28" height="19" rx="4" fill="#83a9e0" fill-opacity=".28" stroke="#cde0ff" stroke-width="2"/>
+      <path d="M32 16v19M27 11h10M26 46h12" fill="none" stroke="#cde0ff" stroke-width="2.2"/>
+      <circle cx="22" cy="42" r="3" fill="#dbe9ff"/><circle cx="42" cy="42" r="3" fill="#dbe9ff"/>
+    </g>
+  </symbol>
+  <symbol id="miner" viewBox="0 0 64 64">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="m17 53 24-30 6 5-24 30c-2 2-4 2-6 0s-2-4 0-5Z" fill="#f2bf89" fill-opacity=".35" stroke="#ffd5ab" stroke-width="2.4"/>
+      <path d="M18 17C30 7 47 8 57 23l-4 5c-10-10-23-14-35-11Z" fill="url(#cool-fill)" stroke="#ded5ff" stroke-width="2.2"/>
+      <path d="M5 37l6-8 10 0 6 8-11 12z" fill="#63d7cc" fill-opacity=".26" stroke="#82e9dc" stroke-width="2"/>
+      <path d="m11 29 5 20 5-20M5 37h22" fill="none" stroke="#a4f5ea" stroke-width="1.5"/>
+      <path d="M52 38v8M48 42h8" fill="none" stroke="#a4f5ea" stroke-width="2"/>
+    </g>
+  </symbol>
+  <symbol id="calculator" viewBox="0 0 64 64">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <rect x="12" y="5" width="40" height="54" rx="9" fill="#a696fc" fill-opacity=".22" stroke="#c6b6ff" stroke-width="2.5"/>
+      <rect x="18" y="11" width="28" height="12" rx="3" fill="#d3c6ff" fill-opacity=".25" stroke="#ded4ff" stroke-width="2"/>
+      <path d="M35 17h6" stroke="#f4eeff" stroke-width="2.5"/>
+      <g fill="#a99cf4" fill-opacity=".8"><rect x="18" y="29" width="7" height="7" rx="2"/><rect x="28.5" y="29" width="7" height="7" rx="2"/><rect x="18" y="39" width="7" height="7" rx="2"/><rect x="28.5" y="39" width="7" height="7" rx="2"/><rect x="18" y="49" width="17.5" height="4.5" rx="2"/></g>
+      <rect x="39" y="29" width="7" height="24.5" rx="2" fill="url(#cool-fill)"/>
+    </g>
+  </symbol>
+  <symbol id="space" viewBox="0 0 64 64">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="32" cy="32" rx="29" ry="13" transform="rotate(-35 32 32)" fill="none" stroke="#a393ff" stroke-opacity=".8" stroke-width="2"/>
+      <path d="m32 10 20 11v23L32 55 12 44V21Z" fill="#9c8aef" fill-opacity=".14" stroke="#bfb0ff" stroke-width="2.4"/>
+      <path d="m32 10 20 11-20 12-20-12Z" fill="#baa9ff" fill-opacity=".2" stroke="#bfb0ff" stroke-width="2.2"/>
+      <path d="M32 33v22M32 33 12 44M32 33l20 11" fill="none" stroke="#bfb0ff" stroke-width="2.2" stroke-dasharray="0 0"/>
+      <circle cx="50" cy="13" r="3" fill="#78e8d6"/><circle cx="9" cy="46" r="3" fill="#78e8d6"/>
+      <path d="M54 49v8M50 53h8" fill="none" stroke="#a9eddf" stroke-width="1.8"/>
+    </g>
+  </symbol>
+</svg>
