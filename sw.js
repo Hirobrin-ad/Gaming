@@ -1,5 +1,5 @@
-const CACHE='game-v2.1-stopwatch';
-const ASSETS=['./','./index.html','./styles.css?v=2.0.2','./game-icons.svg?v=2.0.1','./navigation.js?v=2.0','./core.js?v=2.0.3','./clicker.js?v=2.0','./engine.js?v=2.0','./calculator.js?v=2.0','./sphere.js?v=2.0','./nebula.js?v=2.0','./saves.js?v=2.0','./parkour.js?v=2.0','./racing.js?v=2.0','./metro.js?v=2.1','./aviation.js?v=2.1-arcade','./cosmos.js?v=2.1','./stopwatch.js?v=2.1','./app.js?v=2.0','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='game-v2.1-vip';
+const ASSETS=['./','./index.html','./styles.css?v=2.0.2','./game-icons.svg?v=2.0.1','./navigation.js?v=2.0','./core.js?v=2.1-vip','./clicker.js?v=2.0','./engine.js?v=2.0','./calculator.js?v=2.0','./sphere.js?v=2.0','./nebula.js?v=2.0','./saves.js?v=2.0','./parkour.js?v=2.0','./racing.js?v=2.0','./metro.js?v=2.1','./aviation.js?v=2.1-arcade','./cosmos.js?v=2.1','./stopwatch.js?v=2.1','./vip.js?v=2.1','./app.js?v=2.0','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('game-v')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',event=>{
