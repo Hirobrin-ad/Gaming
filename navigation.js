@@ -1,5 +1,5 @@
 (() => {
-  const ids=['sphere','clicker','engine','parkour','racing','aviation','cosmos','metro','miner','calculator','space','help'];
+  const ids=['sphere','clicker','engine','parkour','racing','aviation','cosmos','metro','miner','business','calculator','space','help'];
   const homeGames=ids.slice(0,5), panels=new Map(ids.map(id=>[id,document.getElementById('game-'+id)]));
   const pool=document.getElementById('gamePool'), feed=document.getElementById('homeFeed'), detail=document.getElementById('detailContent');
   const home=document.getElementById('homePage'),catalog=document.getElementById('catalogPage'),settings=document.getElementById('settingsPanel'),detailPage=document.getElementById('detailPage'),nav=document.querySelector('.bottom-nav');
