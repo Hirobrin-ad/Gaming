@@ -92,6 +92,7 @@
       document.getElementById('pointsSpent').textContent=pointsSpent.toLocaleString('ru-RU');
     }
     function awardPoints(amount){
+      if(window.gameVipActive?.())amount*=2;
       sharedPoints+=amount;pointsEarned+=amount;
       localStorage.setItem('gaming-shared-points',String(sharedPoints));
       localStorage.setItem('gaming-points-earned',String(pointsEarned));
