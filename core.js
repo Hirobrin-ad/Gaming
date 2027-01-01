@@ -166,7 +166,7 @@
       "Поймай сферу":["Catch the Sphere","Спіймай сферу"],"Собери двигатель":["Build an Engine","Збери двигун"],"Калькулятор":["Calculator","Калькулятор"],"Обычный калькулятор для быстрых вычислений.":["A simple calculator for quick calculations.","Звичайний калькулятор для швидких обчислень."],"Настройки":["Settings","Налаштування"],
       "Настройки сайта":["Site settings","Налаштування сайту"],"Язык":["Language","Мова"],"Язык сайта":["Site language","Мова сайту"],
       "Русский":["Russian","Російська"],"Тёмная":["Dark","Темна"],"Светлая":["Light","Світла"],"Синяя":["Blue","Синя"],"Зелёная":["Green","Зелена"],"Радужная":["Rainbow","Веселкова"],
-      "Шрифт":["Font","Шрифт"],"Системный":["System","Системний"],"Моноширинный":["Monospace","Моноширинний"],"Фоновый эффект":["Background effect","Фоновий ефект"],"Без эффекта":["None","Без ефекту"],"Падающие смайлики":["Falling emojis","Падаючі смайлики"],"Хэллоуинский":["Halloween","Гелловінський"],
+      "Шрифт":["Font","Шрифт"],"Системный":["System","Системний"],"Моноширинный":["Monospace","Моноширинний"],"Фоновый эффект":["Background effect","Фоновий ефект"],"Без эффекта":["None","Без ефекту"],"Падающие смайлики":["Falling emojis","Падаючі смайлики"],"Новогодний":["Christmas","Новорічний"],"Хэллоуинский":["Halloween","Гелловінський"],
       "🎮 Игровой прогресс":["🎮 Game progress","🎮 Ігровий прогрес"],"Сбросить очки и рекорды. Монеты и покупки останутся.":["Reset scores and records. Coins and purchases will remain.","Скинути очки та рекорди. Монети й покупки залишаться."],"Обнулить все очки":["Reset all scores","Обнулити всі очки"],
       "🏆 Общие баллы":["🏆 Shared points","🏆 Спільні бали"],"Всего заработано":["Total earned","Усього зароблено"],"Доступно сейчас":["Available now","Доступно зараз"],"Потрачено в магазине":["Spent in shop","Витрачено в крамниці"],"Баллы начисляются во всех играх, поддерживающих общую систему баллов, и сохраняются на этом устройстве.":["Points are earned in all games that support shared points and saved on this device.","Бали нараховуються в усіх іграх, що підтримують спільну систему балів, і зберігаються на цьому пристрої."],
       "🛒 Магазин улучшений":["🛒 Upgrade shop","🛒 Крамниця покращень"],"Пять бонусов за игровые баллы — никаких реальных платежей.":["Five bonuses for game points — no real payments.","П'ять бонусів за ігрові бали — жодних реальних платежів."],
@@ -235,7 +235,7 @@
 
     const backgroundEffectSelect=document.getElementById('backgroundEffectSelect');
     let emojiTimer=null;
-    const seasonalParticles={emojis:["😀","🤤","✨","🌈","💀","😎","⭐","🎮"],halloween:["🎃","👻","🦇","🍂","🕸️","🌙"]};
+    const seasonalParticles={emojis:["😀","🤤","✨","🌈","💀","😎","⭐","🎮"],christmas:["❄️","❄️","❄️","🎄","🎁","⛄","⭐"],halloween:["🎃","👻","🦇","🍂","🕸️","🌙"]};
     function spawnFallingEmoji(){
       if(Object.prototype.hasOwnProperty.call(seasonalParticles,backgroundEffectSelect.value) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
         const emoji=document.createElement('span');emoji.className='falling-emoji';
@@ -256,7 +256,7 @@
       backgroundEffectSelect.value=effect;
       localStorage.setItem('gaming-background-effect',effect);
       if(emojiTimer){clearInterval(emojiTimer);emojiTimer=null}
-      if(effect!=='none'){spawnFallingEmoji();emojiTimer=setInterval(spawnFallingEmoji,650);}
+      if(effect!=='none'){spawnFallingEmoji();emojiTimer=setInterval(spawnFallingEmoji,effect==='christmas'?350:650);}
     }
     const savedEffect=localStorage.getItem('gaming-background-effect')||'none';
     applyBackgroundEffect(savedEffect);
